@@ -1,0 +1,74 @@
+{
+  "name": "feature-split/char_bi-group",
+  "tag": "",
+  "note": "char_bi 特征 + group 切分, 支撑报告「特征与切分」一节",
+  "seed": 7,
+  "params": {
+    "mode": "char_bi",
+    "split": "group",
+    "models": {
+      "logreg": {
+        "lr": 0.5,
+        "l2": 0.01
+      },
+      "knn": {
+        "k": 5
+      },
+      "nb": {},
+      "tree": {
+        "max_depth": 6
+      }
+    },
+    "seeds": [
+      7,
+      17,
+      27
+    ]
+  },
+  "result": {
+    "summary": {
+      "logreg": {
+        "acc_mean": 0.7247,
+        "acc_std": 0.0656,
+        "f1_mean": 0.6981,
+        "f1_std": 0.0628
+      },
+      "knn": {
+        "acc_mean": 0.7937,
+        "acc_std": 0.0414,
+        "f1_mean": 0.7771,
+        "f1_std": 0.0426
+      },
+      "nb": {
+        "acc_mean": 0.8042,
+        "acc_std": 0.0702,
+        "f1_mean": 0.8005,
+        "f1_std": 0.0704
+      },
+      "tree": {
+        "acc_mean": 0.837,
+        "acc_std": 0.0615,
+        "f1_mean": 0.8243,
+        "f1_std": 0.0467
+      }
+    },
+    "n_features": 405,
+    "n_rows": 900,
+    "n_classes": 4,
+    "labels": [
+      "abuse",
+      "ad",
+      "normal",
+      "privacy"
+    ],
+    "n_unique_texts": 121
+  },
+  "sec": null,
+  "git": "ce5cfeb",
+  "time": "2026-12-16T16:38:33",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}
