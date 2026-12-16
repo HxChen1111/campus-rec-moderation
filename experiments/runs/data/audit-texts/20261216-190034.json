@@ -1,0 +1,59 @@
+{
+  "name": "data/audit-texts",
+  "tag": "",
+  "note": "D2 规模、标签来源、重复原文与分歧组核对",
+  "seed": 42,
+  "params": {
+    "source": "data/texts.csv",
+    "note": "D2 文本审计（只读，无随机性）"
+  },
+  "result": {
+    "n_rows": 900,
+    "n_unique_text_id": 900,
+    "n_unique_text": 121,
+    "duplicate_stats": {
+      "avg_repeat": 7.438,
+      "max_repeat": 38,
+      "singleton_groups": 5,
+      "duplicate_groups": 116,
+      "same_label_groups": 67,
+      "different_label_groups": 49
+    },
+    "label_source": {
+      "groupA": 824,
+      "groupB": 76
+    },
+    "label": {
+      "normal": 400,
+      "ad": 190,
+      "abuse": 170,
+      "privacy": 140
+    },
+    "disagreement_checks": {
+      "different_label_groups_without_groupB": 0,
+      "groupA_internal_conflict_groups": 0,
+      "groupB_rows_total": 76,
+      "groupB_rows_diff_from_groupA": 76,
+      "all_disagreement_from_groupB": true
+    },
+    "ceiling_from_group_majority": {
+      "max_correct_rows": 824,
+      "accuracy_ceiling": 0.9156,
+      "exact_fraction": "824/900"
+    },
+    "groupB_rows_per_disputed_text": {
+      "1": 30,
+      "2": 12,
+      "3": 6,
+      "4": 1
+    }
+  },
+  "sec": null,
+  "git": "2c61f19",
+  "time": "2026-12-16T19:00:34",
+  "env": {
+    "python": "3.12.11",
+    "platform": "Linux-6.6.95.bck.4-rc6-amd64-x86_64-with-glibc2.35",
+    "numpy": "2.5.5"
+  }
+}
