@@ -1,0 +1,74 @@
+{
+  "name": "feature-split/binary-group",
+  "tag": "",
+  "note": "binary 特征 + group 切分, 支撑报告「特征与切分」一节",
+  "seed": 7,
+  "params": {
+    "mode": "binary",
+    "split": "group",
+    "models": {
+      "logreg": {
+        "lr": 0.5,
+        "l2": 0.01
+      },
+      "knn": {
+        "k": 5
+      },
+      "nb": {},
+      "tree": {
+        "max_depth": 6
+      }
+    },
+    "seeds": [
+      7,
+      17,
+      27
+    ]
+  },
+  "result": {
+    "summary": {
+      "logreg": {
+        "acc_mean": 0.8383,
+        "acc_std": 0.0828,
+        "f1_mean": 0.7967,
+        "f1_std": 0.1132
+      },
+      "knn": {
+        "acc_mean": 0.8842,
+        "acc_std": 0.0235,
+        "f1_mean": 0.8656,
+        "f1_std": 0.0269
+      },
+      "nb": {
+        "acc_mean": 0.9031,
+        "acc_std": 0.0304,
+        "f1_mean": 0.8836,
+        "f1_std": 0.0424
+      },
+      "tree": {
+        "acc_mean": 0.8703,
+        "acc_std": 0.0106,
+        "f1_mean": 0.8459,
+        "f1_std": 0.0146
+      }
+    },
+    "n_features": 153,
+    "n_rows": 900,
+    "n_classes": 4,
+    "labels": [
+      "abuse",
+      "ad",
+      "normal",
+      "privacy"
+    ],
+    "n_unique_texts": 121
+  },
+  "sec": null,
+  "git": "ce5cfeb",
+  "time": "2026-12-16T16:38:33",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}

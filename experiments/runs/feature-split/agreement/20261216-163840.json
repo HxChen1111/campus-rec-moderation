@@ -1,0 +1,207 @@
+{
+  "name": "feature-split/agreement",
+  "tag": "",
+  "note": "不同特征空间预测一致率, 支撑「泄漏下特征不影响结果」这一结论",
+  "seed": 7,
+  "params": {
+    "models": {
+      "logreg": {
+        "lr": 0.5,
+        "l2": 0.01
+      },
+      "knn": {
+        "k": 5
+      },
+      "nb": {},
+      "tree": {
+        "max_depth": 6
+      }
+    },
+    "seeds": [
+      7,
+      17,
+      27
+    ],
+    "compare": "char vs 其余三种特征"
+  },
+  "result": {
+    "table": [
+      {
+        "split": "row",
+        "model": "logreg",
+        "pair": "char_vs_char_bi",
+        "agree_mean": 0.8563,
+        "agree_min": 0.8044
+      },
+      {
+        "split": "row",
+        "model": "logreg",
+        "pair": "char_vs_binary",
+        "agree_mean": 0.7926,
+        "agree_min": 0.7111
+      },
+      {
+        "split": "row",
+        "model": "logreg",
+        "pair": "char_vs_tfidf",
+        "agree_mean": 0.8652,
+        "agree_min": 0.7644
+      },
+      {
+        "split": "row",
+        "model": "knn",
+        "pair": "char_vs_char_bi",
+        "agree_mean": 0.9896,
+        "agree_min": 0.9733
+      },
+      {
+        "split": "row",
+        "model": "knn",
+        "pair": "char_vs_binary",
+        "agree_mean": 0.9896,
+        "agree_min": 0.9733
+      },
+      {
+        "split": "row",
+        "model": "knn",
+        "pair": "char_vs_tfidf",
+        "agree_mean": 0.9837,
+        "agree_min": 0.96
+      },
+      {
+        "split": "row",
+        "model": "nb",
+        "pair": "char_vs_char_bi",
+        "agree_mean": 0.96,
+        "agree_min": 0.8844
+      },
+      {
+        "split": "row",
+        "model": "nb",
+        "pair": "char_vs_binary",
+        "agree_mean": 1.0,
+        "agree_min": 1.0
+      },
+      {
+        "split": "row",
+        "model": "nb",
+        "pair": "char_vs_tfidf",
+        "agree_mean": 1.0,
+        "agree_min": 1.0
+      },
+      {
+        "split": "row",
+        "model": "tree",
+        "pair": "char_vs_char_bi",
+        "agree_mean": 0.96,
+        "agree_min": 0.9289
+      },
+      {
+        "split": "row",
+        "model": "tree",
+        "pair": "char_vs_binary",
+        "agree_mean": 1.0,
+        "agree_min": 1.0
+      },
+      {
+        "split": "row",
+        "model": "tree",
+        "pair": "char_vs_tfidf",
+        "agree_mean": 0.9763,
+        "agree_min": 0.9289
+      },
+      {
+        "split": "group",
+        "model": "logreg",
+        "pair": "char_vs_char_bi",
+        "agree_mean": 0.8033,
+        "agree_min": 0.7607
+      },
+      {
+        "split": "group",
+        "model": "logreg",
+        "pair": "char_vs_binary",
+        "agree_mean": 0.9138,
+        "agree_min": 0.8803
+      },
+      {
+        "split": "group",
+        "model": "logreg",
+        "pair": "char_vs_tfidf",
+        "agree_mean": 0.9412,
+        "agree_min": 0.8974
+      },
+      {
+        "split": "group",
+        "model": "knn",
+        "pair": "char_vs_char_bi",
+        "agree_mean": 0.9052,
+        "agree_min": 0.8718
+      },
+      {
+        "split": "group",
+        "model": "knn",
+        "pair": "char_vs_binary",
+        "agree_mean": 0.9602,
+        "agree_min": 0.9076
+      },
+      {
+        "split": "group",
+        "model": "knn",
+        "pair": "char_vs_tfidf",
+        "agree_mean": 0.9485,
+        "agree_min": 0.8804
+      },
+      {
+        "split": "group",
+        "model": "nb",
+        "pair": "char_vs_char_bi",
+        "agree_mean": 0.8889,
+        "agree_min": 0.8248
+      },
+      {
+        "split": "group",
+        "model": "nb",
+        "pair": "char_vs_binary",
+        "agree_mean": 1.0,
+        "agree_min": 1.0
+      },
+      {
+        "split": "group",
+        "model": "nb",
+        "pair": "char_vs_tfidf",
+        "agree_mean": 1.0,
+        "agree_min": 1.0
+      },
+      {
+        "split": "group",
+        "model": "tree",
+        "pair": "char_vs_char_bi",
+        "agree_mean": 0.9038,
+        "agree_min": 0.8308
+      },
+      {
+        "split": "group",
+        "model": "tree",
+        "pair": "char_vs_binary",
+        "agree_mean": 0.9928,
+        "agree_min": 0.9783
+      },
+      {
+        "split": "group",
+        "model": "tree",
+        "pair": "char_vs_tfidf",
+        "agree_mean": 0.8936,
+        "agree_min": 0.8308
+      }
+    ]
+  },
+  "sec": null,
+  "git": "ce5cfeb",
+  "time": "2026-12-16T16:38:40",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "name": "feature-split/logreg-stability",
+  "tag": "",
+  "note": "logreg 超参网格在未归一化字符计数上数值不稳定, 支撑报告「可复现性」一节",
+  "seed": 7,
+  "params": {
+    "grid": {
+      "lr": [
+        0.05,
+        0.2,
+        0.5
+      ],
+      "l2": [
+        0.001,
+        0.01,
+        0.1
+      ]
+    },
+    "norm": [
+      "raw",
+      "l2row"
+    ],
+    "split": "row",
+    "seeds": [
+      7,
+      17,
+      27
+    ]
+  },
+  "result": {
+    "table": [
+      {
+        "norm": "raw",
+        "lr": 0.05,
+        "l2": 0.001,
+        "acc_mean": 0.8711,
+        "acc_std": 0.031,
+        "f1_mean": 0.8522,
+        "f1_std": 0.0348
+      },
+      {
+        "norm": "raw",
+        "lr": 0.05,
+        "l2": 0.01,
+        "acc_mean": 0.8741,
+        "acc_std": 0.0335,
+        "f1_mean": 0.8551,
+        "f1_std": 0.0441
+      },
+      {
+        "norm": "raw",
+        "lr": 0.05,
+        "l2": 0.1,
+        "acc_mean": 0.8711,
+        "acc_std": 0.0446,
+        "f1_mean": 0.8629,
+        "f1_std": 0.038
+      },
+      {
+        "norm": "raw",
+        "lr": 0.2,
+        "l2": 0.001,
+        "acc_mean": 0.7926,
+        "acc_std": 0.1142,
+        "f1_mean": 0.7532,
+        "f1_std": 0.1452
+      },
+      {
+        "norm": "raw",
+        "lr": 0.2,
+        "l2": 0.01,
+        "acc_mean": 0.803,
+        "acc_std": 0.0186,
+        "f1_mean": 0.758,
+        "f1_std": 0.0069
+      },
+      {
+        "norm": "raw",
+        "lr": 0.2,
+        "l2": 0.1,
+        "acc_mean": 0.7852,
+        "acc_std": 0.0927,
+        "f1_mean": 0.7756,
+        "f1_std": 0.089
+      },
+      {
+        "norm": "raw",
+        "lr": 0.5,
+        "l2": 0.001,
+        "acc_mean": 0.7615,
+        "acc_std": 0.09,
+        "f1_mean": 0.6986,
+        "f1_std": 0.1142
+      },
+      {
+        "norm": "raw",
+        "lr": 0.5,
+        "l2": 0.01,
+        "acc_mean": 0.8548,
+        "acc_std": 0.0623,
+        "f1_mean": 0.848,
+        "f1_std": 0.056
+      },
+      {
+        "norm": "raw",
+        "lr": 0.5,
+        "l2": 0.1,
+        "acc_mean": 0.7778,
+        "acc_std": 0.0855,
+        "f1_mean": 0.6804,
+        "f1_std": 0.1455
+      },
+      {
+        "norm": "l2row",
+        "lr": 0.05,
+        "l2": 0.001,
+        "acc_mean": 0.9037,
+        "acc_std": 0.0055,
+        "f1_mean": 0.8936,
+        "f1_std": 0.0045
+      },
+      {
+        "norm": "l2row",
+        "lr": 0.05,
+        "l2": 0.01,
+        "acc_mean": 0.9037,
+        "acc_std": 0.0055,
+        "f1_mean": 0.8936,
+        "f1_std": 0.0045
+      },
+      {
+        "norm": "l2row",
+        "lr": 0.05,
+        "l2": 0.1,
+        "acc_mean": 0.9037,
+        "acc_std": 0.0055,
+        "f1_mean": 0.8936,
+        "f1_std": 0.0045
+      },
+      {
+        "norm": "l2row",
+        "lr": 0.2,
+        "l2": 0.001,
+        "acc_mean": 0.9111,
+        "acc_std": 0.0109,
+        "f1_mean": 0.8999,
+        "f1_std": 0.0076
+      },
+      {
+        "norm": "l2row",
+        "lr": 0.2,
+        "l2": 0.01,
+        "acc_mean": 0.8948,
+        "acc_std": 0.0146,
+        "f1_mean": 0.8849,
+        "f1_std": 0.0152
+      },
+      {
+        "norm": "l2row",
+        "lr": 0.2,
+        "l2": 0.1,
+        "acc_mean": 0.8948,
+        "acc_std": 0.0146,
+        "f1_mean": 0.8859,
+        "f1_std": 0.0138
+      },
+      {
+        "norm": "l2row",
+        "lr": 0.5,
+        "l2": 0.001,
+        "acc_mean": 0.877,
+        "acc_std": 0.0206,
+        "f1_mean": 0.8634,
+        "f1_std": 0.0241
+      },
+      {
+        "norm": "l2row",
+        "lr": 0.5,
+        "l2": 0.01,
+        "acc_mean": 0.8889,
+        "acc_std": 0.0192,
+        "f1_mean": 0.8739,
+        "f1_std": 0.0212
+      },
+      {
+        "norm": "l2row",
+        "lr": 0.5,
+        "l2": 0.1,
+        "acc_mean": 0.88,
+        "acc_std": 0.0346,
+        "f1_mean": 0.867,
+        "f1_std": 0.0356
+      }
+    ]
+  },
+  "sec": null,
+  "git": "ce5cfeb",
+  "time": "2026-12-16T16:38:37",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}
