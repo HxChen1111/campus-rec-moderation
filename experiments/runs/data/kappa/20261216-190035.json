@@ -1,0 +1,183 @@
+{
+  "name": "data/kappa",
+  "tag": "",
+  "note": "双标 49 篇 Cohen's kappa 与混淆矩阵",
+  "seed": 42,
+  "params": {
+    "source": "data/texts.csv",
+    "method": "handwritten Cohen's kappa",
+    "unit": "groupB annotation row paired with same-text groupA label",
+    "n_disputed_texts": 49
+  },
+  "result": {
+    "method": "49 篇双标原文；每条 groupB 标注行（76 条）与同篇 groupA 标签配对",
+    "n_disputed_texts": 49,
+    "n_groupB_rows": 76,
+    "n_pairs": 76,
+    "agree_pairs": 0,
+    "po": 0.0,
+    "pe": 0.249654,
+    "kappa": -0.332718,
+    "marginal_a": {
+      "normal": 15,
+      "ad": 21,
+      "abuse": 30,
+      "privacy": 10
+    },
+    "marginal_b": {
+      "normal": 31,
+      "ad": 17,
+      "abuse": 17,
+      "privacy": 11
+    },
+    "rows": "groupA 标签",
+    "cols": "groupB 标签",
+    "matrix": {
+      "normal": {
+        "normal": 0,
+        "ad": 4,
+        "abuse": 9,
+        "privacy": 2
+      },
+      "ad": {
+        "normal": 13,
+        "ad": 0,
+        "abuse": 5,
+        "privacy": 3
+      },
+      "abuse": {
+        "normal": 15,
+        "ad": 9,
+        "abuse": 0,
+        "privacy": 6
+      },
+      "privacy": {
+        "normal": 3,
+        "ad": 4,
+        "abuse": 3,
+        "privacy": 0
+      }
+    },
+    "directed_pairs": [
+      {
+        "a": "abuse",
+        "b": "normal",
+        "count": 15
+      },
+      {
+        "a": "ad",
+        "b": "normal",
+        "count": 13
+      },
+      {
+        "a": "abuse",
+        "b": "ad",
+        "count": 9
+      },
+      {
+        "a": "normal",
+        "b": "abuse",
+        "count": 9
+      },
+      {
+        "a": "abuse",
+        "b": "privacy",
+        "count": 6
+      },
+      {
+        "a": "ad",
+        "b": "abuse",
+        "count": 5
+      },
+      {
+        "a": "normal",
+        "b": "ad",
+        "count": 4
+      },
+      {
+        "a": "privacy",
+        "b": "ad",
+        "count": 4
+      },
+      {
+        "a": "ad",
+        "b": "privacy",
+        "count": 3
+      },
+      {
+        "a": "privacy",
+        "b": "abuse",
+        "count": 3
+      },
+      {
+        "a": "privacy",
+        "b": "normal",
+        "count": 3
+      },
+      {
+        "a": "normal",
+        "b": "privacy",
+        "count": 2
+      }
+    ],
+    "undirected_pairs": [
+      {
+        "pair": "abuse<->normal",
+        "count": 24
+      },
+      {
+        "pair": "ad<->normal",
+        "count": 17
+      },
+      {
+        "pair": "abuse<->ad",
+        "count": 14
+      },
+      {
+        "pair": "abuse<->privacy",
+        "count": 9
+      },
+      {
+        "pair": "ad<->privacy",
+        "count": 7
+      },
+      {
+        "pair": "normal<->privacy",
+        "count": 5
+      }
+    ],
+    "top_confusions": [
+      "abuse<->normal",
+      "ad<->normal",
+      "abuse<->ad"
+    ],
+    "sensitivity_majority_49": {
+      "note": "49 篇多数票口径（9 篇平票按 normal/ad/abuse/privacy 固定顺序取第一个）",
+      "n_pairs": 49,
+      "agree_pairs": 0,
+      "po": 0.0,
+      "pe": 0.269055,
+      "kappa": -0.368091,
+      "marginal_a": {
+        "normal": 13,
+        "ad": 11,
+        "abuse": 17,
+        "privacy": 8
+      },
+      "marginal_b": {
+        "normal": 22,
+        "ad": 12,
+        "abuse": 12,
+        "privacy": 3
+      }
+    }
+  },
+  "sec": null,
+  "git": "2c61f19",
+  "time": "2026-12-16T19:00:35",
+  "env": {
+    "python": "3.12.11",
+    "platform": "Linux-6.6.95.bck.4-rc6-amd64-x86_64-with-glibc2.35",
+    "numpy": "2.5.5"
+  }
+}
