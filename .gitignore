@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+
+# macOS
+.DS_Store
+
+# 临时产物（注意：reports/ 与 experiments/runs/ 属于证据，必须提交）
+*.log
+.cache/
+experiments/runs/**/tmp/
+.pytest_cache/
