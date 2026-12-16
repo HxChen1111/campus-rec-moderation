@@ -1,0 +1,124 @@
+{
+  "name": "data/audit-data",
+  "tag": "",
+  "note": "D1/D3/D4 规模与噪声比例核对",
+  "seed": 42,
+  "params": {
+    "source": "data/*.csv"
+  },
+  "result": {
+    "users": {
+      "n_users": 320,
+      "dept": {
+        "计算机学院": 96,
+        "艺术学院": 83,
+        "经管学院": 74,
+        "外国语学院": 67
+      },
+      "device": {
+        "web": 126,
+        "ios": 97,
+        "android": 97
+      },
+      "group_id": {
+        "0": 80,
+        "1": 80,
+        "2": 80,
+        "3": 80
+      },
+      "age": {
+        "min": 17,
+        "max": 26,
+        "mean": 21.38
+      },
+      "signup_day": {
+        "min": 1,
+        "max": 119
+      }
+    },
+    "items": {
+      "n_items": 60,
+      "category": {
+        "课程资料": 12,
+        "社团活动": 12,
+        "二手交易": 12,
+        "失物招领": 12,
+        "讲座信息": 12
+      },
+      "n_owners": 53,
+      "title_dup": 0
+    },
+    "interactions": {
+      "n_rows": 5290,
+      "n_unique_pairs": 5290,
+      "duplicated_rows": 0,
+      "n_noise": 264,
+      "noise_ratio": 0.0499,
+      "action": {
+        "click": 3987,
+        "collect": 1303
+      },
+      "device": {
+        "web": 2046,
+        "ios": 1799,
+        "android": 1445
+      },
+      "dwell_sec": {
+        "p50": 154.0,
+        "p90": 273.0,
+        "max": 300.0
+      },
+      "per_user": {
+        "min": 1,
+        "max": 60,
+        "mean": 16.53
+      },
+      "per_item": {
+        "min": 61,
+        "max": 121,
+        "mean": 88.17
+      },
+      "matrix_nnz": 5290,
+      "matrix_cells": 19200,
+      "density": 0.2755,
+      "users_with_lt3_inter": 9
+    },
+    "social": {
+      "n_edges": 971,
+      "n_unique_edges": 971,
+      "self_loops": 0,
+      "reverse_edges": 0,
+      "is_stored_symmetric": false,
+      "weight": {
+        "min": 0.3,
+        "max": 0.999,
+        "mean": 0.646
+      },
+      "degree": {
+        "n_nodes_with_edge": 320,
+        "isolated": 0,
+        "min": 1,
+        "max": 15,
+        "mean": 6.07
+      }
+    },
+    "context": {
+      "n_rows": 5290,
+      "same_len_as_interactions": true,
+      "row_aligned": true,
+      "is_weekend_ratio": 0.252,
+      "hour_range": [
+        0,
+        23
+      ]
+    }
+  },
+  "sec": null,
+  "git": "d52df0c",
+  "time": "2026-12-16T16:12:49",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}
