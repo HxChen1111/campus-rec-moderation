@@ -18,28 +18,74 @@ def _onehot(y, n_cls):
     return Y
 
 
+def _macro_f1(y, p):
+    """各类 F1 的算术平均，只对出现过的类别取平均。"""
+    f1s = []
+    for c in np.unique(y):
+        tp = float(((y == c) & (p == c)).sum())
+        fp = float(((y != c) & (p == c)).sum())
+        fn = float(((y == c) & (p != c)).sum())
+        f1s.append(2 * tp / (2 * tp + fp + fn) if tp else 0.0)
+    return float(np.mean(f1s)) if f1s else 0.0
+
+
 class LogisticRegression:
     """多分类逻辑回归(softmax)。
 
     损失 = 交叉熵 + 0.5 * l2 * ||w||^2, 用全批量梯度下降优化。
     """
 
-    def __init__(self, lr=0.5, epochs=400, l2=0.01):
+    def __init__(self, lr=0.5, epochs=400, l2=0.01, grad_mean=False):
         self.lr, self.epochs, self.l2 = lr, epochs, l2
+        # grad_mean=False 保持历史行为: w 的梯度逐样本求和, 未除以样本数,
+        # 等效学习率被放大 n 倍(见 docs/逻辑回归实验.md 的 BUG-09)。
+        # 置 True 后 w 的梯度改为按样本求均值, 与 b 的口径一致。
+        self.grad_mean = grad_mean
 
-    def fit(self, X, y):
+    def fit(self, X, y, X_val=None, y_val=None, record_history=False,
+            history_stride=1):
+        """训练。
+
+        record_history=True 时把每个 epoch 的 train_loss 记进 self.history_，
+        传了 (X_val, y_val) 还额外记 val_loss / val_acc / val_macro_f1，
+        用来画收敛曲线。默认 False，行为与原来完全一致。
+        history_stride 用于抽稀：每 stride 个 epoch 记一条，末尾强制记一次。
+        """
         self.n_cls_ = int(y.max()) + 1
         n, d = X.shape
         self.w_ = np.zeros((d, self.n_cls_))
         self.b_ = np.zeros(self.n_cls_)
         Y = _onehot(y, self.n_cls_)
-        for _ in range(self.epochs):
+        self.history_ = [] if record_history else None
+        stride = max(1, int(history_stride))
+        scale = 1.0 / n if self.grad_mean else 1.0
+        for ep in range(1, self.epochs + 1):
             P = _softmax(X @ self.w_ + self.b_)
             err = P - Y
             # 权重衰减项保证参数不会无限增长
-            self.w_ -= self.lr * (X.T @ err + self.l2 * self.w_)
+            self.w_ -= self.lr * (scale * (X.T @ err) + self.l2 * self.w_)
             self.b_ -= self.lr * err.mean(axis=0)
+            if record_history and (ep % stride == 0 or ep == self.epochs):
+                self.history_.append(
+                    self._epoch_record(ep, X, y, X_val, y_val))
         return self
+
+    def _epoch_record(self, ep, X, y, X_val, y_val):
+        """当前参数下的一次快照：训练损失，若给了验证集则连验证指标一起记。"""
+        Z = X @ self.w_ + self.b_
+        P = _softmax(Z)
+        eps = 1e-12
+        row = {"epoch": ep,
+               "train_loss": round(float(-np.log(P[np.arange(len(y)), y] + eps).mean()), 6),
+               "train_acc": round(float((Z.argmax(axis=1) == y).mean()), 4)}
+        if X_val is not None and y_val is not None:
+            Zv = X_val @ self.w_ + self.b_
+            Pv = _softmax(Zv)
+            pv = Zv.argmax(axis=1)
+            row["val_loss"] = round(float(-np.log(Pv[np.arange(len(y_val)), y_val] + eps).mean()), 6)
+            row["val_acc"] = round(float((pv == y_val).mean()), 4)
+            row["val_macro_f1"] = round(_macro_f1(y_val, pv), 4)
+        return row
 
     def predict(self, X):
         return (X @ self.w_ + self.b_).argmax(axis=1)
