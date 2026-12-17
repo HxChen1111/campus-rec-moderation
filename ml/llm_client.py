@@ -18,6 +18,7 @@ import urllib.error
 import urllib.request
 
 PROFILES = {
+    "mock": ("", "rule-based-mock"),
     "dashscope": ("https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen2.5-7b-instruct"),
     "deepseek": ("https://api.deepseek.com/v1", "deepseek-chat"),
     "zhipu": ("https://open.bigmodel.cn/api/paas/v4", "glm-4-9b-chat"),
@@ -51,9 +52,14 @@ def extract_evidence(text, label):
 class LLMClient:
     def __init__(self, backend=None, base_url=None, model=None, api_key=None):
         self.backend = (backend or os.getenv("LLM_BACKEND", "mock")).lower()
-        default_url, default_model = PROFILES.get(self.backend, PROFILES["mock"] if "mock" in PROFILES else PROFILES["local"])
-        self.base_url = (base_url or os.getenv("LLM_BASE_URL") or default_url).rstrip("/")
-        self.model = model or os.getenv("LLM_MODEL") or default_model
+        default_url, default_model = PROFILES.get(self.backend, PROFILES["local"])
+        if self.backend == "mock":
+            # mock 后端不走 URL, 避免模型名错位到 local 配置
+            self.base_url = ""
+            self.model = model or os.getenv("LLM_MODEL") or default_model
+        else:
+            self.base_url = (base_url or os.getenv("LLM_BASE_URL") or default_url).rstrip("/")
+            self.model = model or os.getenv("LLM_MODEL") or default_model
         self.api_key = api_key or os.getenv("LLM_API_KEY", "EMPTY")
         self.calls = 0
 
