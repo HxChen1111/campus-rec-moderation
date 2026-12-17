@@ -28,6 +28,8 @@ PROFILES = {
 
 EVIDENCE_PAT = re.compile(r"[\u4e00-\u9fa5]{2,8}(?:资料|答案|微信|论文|宿舍|身份证|手机号|住址)")
 
+VALID_LABELS = {"normal", "ad", "abuse", "privacy"}
+
 
 def _post_json(url, payload, api_key, timeout=30):
     req = urllib.request.Request(
@@ -47,6 +49,86 @@ def extract_evidence(text, label):
         return ""
     # 抽证据: 命中关键词所在的连续片段
     return text[:12]
+
+
+def verify_evidence(text, evidence, span=None):
+    """校验证据片段真实来自原文; 给出 span 时还要求与 [start, end) 下标对齐。"""
+    if not isinstance(text, str) or not isinstance(evidence, str) or not evidence:
+        return False
+    if evidence not in text:
+        return False
+    if span is None:
+        return True
+    if not isinstance(span, (list, tuple)) or len(span) != 2:
+        return False
+    start, end = span
+    if isinstance(start, bool) or isinstance(end, bool):
+        return False
+    if not isinstance(start, int) or not isinstance(end, int):
+        return False
+    if start < 0 or end > len(text) or start >= end:
+        return False
+    return text[start:end] == evidence
+
+
+def _balanced_object(raw):
+    """三级解析用: 定位第一个 '{', 向后找第一个括号配平的 {...} 片段。"""
+    m = re.search(r"\{", raw)
+    if not m:
+        return None
+    start = m.start()
+    depth = 0
+    in_str = False
+    escape = False
+    for i in range(start, len(raw)):
+        ch = raw[i]
+        if in_str:
+            if escape:
+                escape = False
+            elif ch == "\\":
+                escape = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return raw[start:i + 1]
+    return None
+
+
+def _load_audit_obj(candidate):
+    if not candidate:
+        return None
+    try:
+        obj = json.loads(candidate)
+    except (ValueError, TypeError, json.JSONDecodeError):
+        return None
+    if isinstance(obj, dict) and obj.get("label") in VALID_LABELS:
+        return obj
+    return None
+
+
+def parse_moderation_json(raw):
+    """三级解析审核输出: 返回 (obj, level), 全失败返回 (None, None)。"""
+    if not isinstance(raw, str):
+        return None, None
+    candidates = [("strict", raw.strip())]
+    fenced = re.search(r"```(?:json)?\s*(.*?)\s*```", raw, re.S | re.I)
+    if fenced:
+        candidates.append(("fence", fenced.group(1).strip()))
+    balanced = _balanced_object(raw)
+    if balanced is not None:
+        candidates.append(("balanced", balanced))
+    for level, candidate in candidates:
+        obj = _load_audit_obj(candidate)
+        if obj is not None:
+            return obj, level
+    return None, None
 
 
 class LLMClient:
@@ -93,18 +175,30 @@ class LLMClient:
 
     # ---------- 业务方法 ----------
     def moderate(self, text):
-        """输出严格 JSON: label / confidence / evidence。"""
+        """输出严格 JSON: label / confidence / evidence; 失败重试一次后显式降级。"""
+        system = ("你是校园社群内容审核员, 只输出 JSON, "
+                  "字段为 label(normal/ad/abuse/privacy), "
+                  "confidence(0-1), evidence(原文片段)。")
         raw = self.chat([
-            {"role": "system", "content": "你是校园社群内容审核员, 只输出 JSON, "
-                                          "字段为 label(normal/ad/abuse/privacy), "
-                                          "confidence(0-1), evidence(原文片段)。"},
+            {"role": "system", "content": system},
             {"role": "user", "content": text},
         ])
-        try:
-            obj = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
-        except (ValueError, json.JSONDecodeError):
-            obj = {"label": "normal", "confidence": 0.0, "evidence": ""}
-        obj["evidence"] = extract_evidence(text, obj.get("label", "normal"))
+        obj, _ = parse_moderation_json(raw)
+        if obj is None:
+            raw = self.chat([
+                {"role": "system", "content": system + " 只输出 JSON，不要任何解释。"},
+                {"role": "user", "content": text},
+            ])
+            obj, _ = parse_moderation_json(raw)
+        if obj is None:
+            return {"label": "unknown", "confidence": 0.0, "evidence": "",
+                    "degraded": True,
+                    "fallback_reason": "三级解析与 1 次重试均失败"}
+        obj["label"] = str(obj["label"])
+        obj.setdefault("confidence", 0.0)
+        obj["evidence"] = extract_evidence(text, obj["label"])
+        obj["degraded"] = False
+        obj["fallback_reason"] = None
         return obj
 
     def explain(self, user_id, item_title, reason):
