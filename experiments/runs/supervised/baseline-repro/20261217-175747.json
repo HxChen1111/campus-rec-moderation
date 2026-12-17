@@ -1,0 +1,187 @@
+{
+  "name": "supervised/baseline-repro",
+  "tag": "",
+  "note": "逐行重跑 reports/supervised.json 的配置, 支撑报告 3.2 节的复现表",
+  "seed": 7,
+  "params": {
+    "split": "row",
+    "test_ratio": 0.25,
+    "seed": 7,
+    "feature": "char(raw count)",
+    "epochs": 400
+  },
+  "result": {
+    "rows": [
+      {
+        "model": "logreg",
+        "params": {
+          "lr": 0.2,
+          "l2": 0.01
+        },
+        "report_acc": 0.9111,
+        "report_f1": 0.8999,
+        "ours_acc": 0.8222,
+        "ours_f1": 0.7653,
+        "acc_diff": -0.0889,
+        "match": false
+      },
+      {
+        "model": "logreg",
+        "params": {
+          "lr": 0.5,
+          "l2": 0.001
+        },
+        "report_acc": 0.9111,
+        "report_f1": 0.8999,
+        "ours_acc": 0.88,
+        "ours_f1": 0.8526,
+        "acc_diff": -0.0311,
+        "match": false
+      },
+      {
+        "model": "nb",
+        "params": {},
+        "report_acc": 0.9111,
+        "report_f1": 0.8999,
+        "ours_acc": 0.9111,
+        "ours_f1": 0.8999,
+        "acc_diff": 0.0,
+        "match": true
+      },
+      {
+        "model": "knn",
+        "params": {
+          "k": 5
+        },
+        "report_acc": 0.9067,
+        "report_f1": 0.8951,
+        "ours_acc": 0.9067,
+        "ours_f1": 0.8951,
+        "acc_diff": 0.0,
+        "match": true
+      },
+      {
+        "model": "knn",
+        "params": {
+          "k": 9
+        },
+        "report_acc": 0.9067,
+        "report_f1": 0.8951,
+        "ours_acc": 0.9067,
+        "ours_f1": 0.8951,
+        "acc_diff": 0.0,
+        "match": true
+      },
+      {
+        "model": "tree",
+        "params": {
+          "max_depth": 6
+        },
+        "report_acc": 0.9067,
+        "report_f1": 0.893,
+        "ours_acc": 0.9067,
+        "ours_f1": 0.893,
+        "acc_diff": 0.0,
+        "match": true
+      },
+      {
+        "model": "tree",
+        "params": {
+          "max_depth": 10
+        },
+        "report_acc": 0.9067,
+        "report_f1": 0.893,
+        "ours_acc": 0.9067,
+        "ours_f1": 0.893,
+        "acc_diff": 0.0,
+        "match": true
+      },
+      {
+        "model": "logreg",
+        "params": {
+          "lr": 0.5,
+          "l2": 0.01
+        },
+        "report_acc": 0.9022,
+        "report_f1": 0.8903,
+        "ours_acc": 0.8667,
+        "ours_f1": 0.8608,
+        "acc_diff": -0.0355,
+        "match": false
+      },
+      {
+        "model": "knn",
+        "params": {
+          "k": 3
+        },
+        "report_acc": 0.8844,
+        "report_f1": 0.8711,
+        "ours_acc": 0.8978,
+        "ours_f1": 0.8815,
+        "acc_diff": 0.0134,
+        "match": false
+      },
+      {
+        "model": "logreg",
+        "params": {
+          "lr": 0.2,
+          "l2": 0.1
+        },
+        "report_acc": 0.8578,
+        "report_f1": 0.8256,
+        "ours_acc": 0.9022,
+        "ours_f1": 0.8903,
+        "acc_diff": 0.0444,
+        "match": false
+      },
+      {
+        "model": "logreg",
+        "params": {
+          "lr": 0.2,
+          "l2": 0.001
+        },
+        "report_acc": 0.8178,
+        "report_f1": 0.7802,
+        "ours_acc": 0.8756,
+        "ours_f1": 0.8529,
+        "acc_diff": 0.0578,
+        "match": false
+      },
+      {
+        "model": "tree",
+        "params": {
+          "max_depth": 3
+        },
+        "report_acc": 0.7156,
+        "report_f1": 0.689,
+        "ours_acc": 0.7156,
+        "ours_f1": 0.689,
+        "acc_diff": 0.0,
+        "match": true
+      },
+      {
+        "model": "logreg",
+        "params": {
+          "lr": 0.5,
+          "l2": 0.1
+        },
+        "report_acc": 0.7067,
+        "report_f1": 0.6801,
+        "ours_acc": 0.7511,
+        "ours_f1": 0.6021,
+        "acc_diff": 0.0444,
+        "match": false
+      }
+    ],
+    "n_match": 6,
+    "n_total": 13
+  },
+  "sec": null,
+  "git": "12c0209",
+  "time": "2026-12-17T17:57:47",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}
