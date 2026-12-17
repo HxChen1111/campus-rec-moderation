@@ -1,0 +1,167 @@
+{
+  "name": "supervised/logreg-meangrad-summary",
+  "tag": "",
+  "note": "均值口径网格汇总",
+  "seed": 7,
+  "params": {
+    "grid": {
+      "lr": [
+        1.0,
+        5.0,
+        10.0,
+        20.0,
+        50.0
+      ],
+      "l2": [
+        0.001,
+        0.01,
+        0.1
+      ],
+      "epochs": [
+        400
+      ]
+    },
+    "grad_mean": true
+  },
+  "result": {
+    "best": {
+      "lr": 1.0,
+      "l2": 0.001,
+      "epochs": 400,
+      "acc": 0.875,
+      "macro_f1": 0.8664,
+      "converge_epoch": 400
+    },
+    "table": [
+      {
+        "lr": 1.0,
+        "l2": 0.001,
+        "epochs": 400,
+        "acc": 0.875,
+        "macro_f1": 0.8664,
+        "converge_epoch": 400
+      },
+      {
+        "lr": 5.0,
+        "l2": 0.001,
+        "epochs": 400,
+        "acc": 0.875,
+        "macro_f1": 0.8664,
+        "converge_epoch": 340
+      },
+      {
+        "lr": 10.0,
+        "l2": 0.001,
+        "epochs": 400,
+        "acc": 0.875,
+        "macro_f1": 0.8664,
+        "converge_epoch": 200
+      },
+      {
+        "lr": 20.0,
+        "l2": 0.001,
+        "epochs": 400,
+        "acc": 0.875,
+        "macro_f1": 0.8664,
+        "converge_epoch": 120
+      },
+      {
+        "lr": 50.0,
+        "l2": 0.001,
+        "epochs": 400,
+        "acc": 0.8207,
+        "macro_f1": 0.8278,
+        "converge_epoch": 400
+      },
+      {
+        "lr": 1.0,
+        "l2": 0.01,
+        "epochs": 400,
+        "acc": 0.6848,
+        "macro_f1": 0.7309,
+        "converge_epoch": 370
+      },
+      {
+        "lr": 5.0,
+        "l2": 0.01,
+        "epochs": 400,
+        "acc": 0.6848,
+        "macro_f1": 0.7309,
+        "converge_epoch": 100
+      },
+      {
+        "lr": 10.0,
+        "l2": 0.01,
+        "epochs": 400,
+        "acc": 0.6793,
+        "macro_f1": 0.6384,
+        "converge_epoch": 110
+      },
+      {
+        "lr": 20.0,
+        "l2": 0.01,
+        "epochs": 400,
+        "acc": 0.5217,
+        "macro_f1": 0.3446,
+        "converge_epoch": 400
+      },
+      {
+        "lr": 20.0,
+        "l2": 0.1,
+        "epochs": 400,
+        "acc": 0.2337,
+        "macro_f1": 0.2229,
+        "converge_epoch": 330
+      },
+      {
+        "lr": 50.0,
+        "l2": 0.01,
+        "epochs": 400,
+        "acc": 0.4022,
+        "macro_f1": 0.1434,
+        "converge_epoch": 400
+      },
+      {
+        "lr": 1.0,
+        "l2": 0.1,
+        "epochs": 400,
+        "acc": 0.288,
+        "macro_f1": 0.1118,
+        "converge_epoch": 70
+      },
+      {
+        "lr": 5.0,
+        "l2": 0.1,
+        "epochs": 400,
+        "acc": 0.288,
+        "macro_f1": 0.1118,
+        "converge_epoch": 160
+      },
+      {
+        "lr": 10.0,
+        "l2": 0.1,
+        "epochs": 400,
+        "acc": 0.1413,
+        "macro_f1": 0.0801,
+        "converge_epoch": 400
+      },
+      {
+        "lr": 50.0,
+        "l2": 0.1,
+        "epochs": 400,
+        "acc": 0.038,
+        "macro_f1": 0.0312,
+        "converge_epoch": 20
+      }
+    ],
+    "n_train": 716
+  },
+  "sec": null,
+  "git": "0c12ce4",
+  "time": "2026-12-17T17:53:33",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}
