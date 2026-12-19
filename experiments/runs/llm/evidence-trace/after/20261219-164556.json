@@ -1,0 +1,45 @@
+{
+  "name": "llm/evidence-trace",
+  "tag": "after",
+  "note": "12/19 BUG-03 修正后：命中词窗口 + span 严格对齐",
+  "seed": 42,
+  "params": {
+    "n": 200,
+    "slice": "data/texts.csv 前 200 条（与 ml/train.py --llm 同口径）",
+    "substring": "evidence 非空且 evidence in text，分母 200",
+    "covers_hit": "预测非 normal 且原文有 EVIDENCE_PAT 命中词的样本中，evidence 覆盖首个命中词",
+    "span_aligned": "evidence == text[span[0]:span[1]]，分母 200；修正前无 span 记 0/200",
+    "hit_texts_total": 46,
+    "predicted_label_counts": {
+      "privacy": 19,
+      "abuse": 42,
+      "ad": 35,
+      "normal": 104
+    }
+  },
+  "result": {
+    "n": 200,
+    "substring_count": 96,
+    "substring_rate": 0.48,
+    "covers_hit_count": 32,
+    "covers_hit_eligible": 32,
+    "covers_hit_rate": 1.0,
+    "span_aligned_count": 200,
+    "span_aligned_rate": 1.0,
+    "verify_evidence_passed": 96,
+    "predicted_labels": {
+      "privacy": 19,
+      "abuse": 42,
+      "ad": 35,
+      "normal": 104
+    }
+  },
+  "sec": null,
+  "git": "c12e43a",
+  "time": "2026-12-19T16:45:56",
+  "env": {
+    "python": "3.12.11",
+    "platform": "Linux-6.6.95.bck.4-rc6-amd64-x86_64-with-glibc2.35",
+    "numpy": "2.5.5"
+  }
+}
