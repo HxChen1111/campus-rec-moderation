@@ -27,6 +27,8 @@ PROFILES = {
 }
 
 EVIDENCE_PAT = re.compile(r"[\u4e00-\u9fa5]{2,8}(?:资料|答案|微信|论文|宿舍|身份证|手机号|住址)")
+EVIDENCE_BREAKS = set("，。！？；：、,.!?;:\n\r\t")
+EVIDENCE_TARGET_LEN = 16
 
 VALID_LABELS = {"normal", "ad", "abuse", "privacy"}
 
@@ -40,15 +42,47 @@ def _post_json(url, payload, api_key, timeout=30):
         return json.loads(r.read().decode("utf-8"))
 
 
-def extract_evidence(text, label):
-    """从原文中抽取出触发该标签的证据片段。
+def _expand_evidence_window(text, match):
+    """以命中词为中心向两侧扩展, 遇到标点收边, 否则取 16 字窗口(12-20 内)。"""
+    start, end = match.span()
+    left = start
+    while left > 0 and text[left - 1] not in EVIDENCE_BREAKS:
+        left -= 1
+    right = end
+    while right < len(text) and text[right] not in EVIDENCE_BREAKS:
+        right += 1
 
-    审核结果必须可回溯: 返回的片段要真的出现在原文里, 且尽量覆盖命中词。
+    if right - left <= EVIDENCE_TARGET_LEN:
+        win_start, win_end = left, right
+    else:
+        need = max(0, EVIDENCE_TARGET_LEN - (end - start))
+        left_add = need // 2
+        right_add = need - left_add
+        win_start = max(left, start - left_add)
+        win_end = min(right, end + right_add)
+        if win_end - win_start < EVIDENCE_TARGET_LEN:
+            if win_start == left:
+                win_end = min(right, win_start + EVIDENCE_TARGET_LEN)
+            if win_end == right:
+                win_start = max(left, win_end - EVIDENCE_TARGET_LEN)
+    return text[win_start:win_end], [win_start, win_end]
+
+
+def extract_evidence(text, label):
+    """从原文中抽取可回溯证据, 返回 (片段, [start, end))。
+
+    先用 EVIDENCE_PAT.finditer 定位命中词, 再围绕命中词扩展到标点或
+    12-20 字窗口; 无命中时退回整句, 并保证片段与下标严格对齐。
     """
-    if label == "normal":
-        return ""
-    # 抽证据: 命中关键词所在的连续片段
-    return text[:12]
+    if not isinstance(text, str) or label == "normal":
+        return "", [0, 0]
+    if not text:
+        return "", [0, 0]
+    match = next(EVIDENCE_PAT.finditer(text), None)
+    if match is not None:
+        return _expand_evidence_window(text, match)
+    # 无命中: 退回整句(原文本身), 避免截取无意义的固定前缀
+    return text, [0, len(text)]
 
 
 def verify_evidence(text, evidence, span=None):
@@ -192,11 +226,20 @@ class LLMClient:
             obj, _ = parse_moderation_json(raw)
         if obj is None:
             return {"label": "unknown", "confidence": 0.0, "evidence": "",
+                    "evidence_span": [0, 0],
                     "degraded": True,
                     "fallback_reason": "三级解析与 1 次重试均失败"}
-        obj["label"] = str(obj["label"])
+        label = str(obj["label"])
+        obj["label"] = label
         obj.setdefault("confidence", 0.0)
-        obj["evidence"] = extract_evidence(text, obj["label"])
+        evidence, span = extract_evidence(text, label)
+        assert evidence == text[span[0]:span[1]], "evidence span mismatch"
+        if label == "normal":
+            assert evidence == "" and span == [0, 0]
+        else:
+            assert verify_evidence(text, evidence, span), "evidence verify failed"
+        obj["evidence"] = evidence
+        obj["evidence_span"] = span
         obj["degraded"] = False
         obj["fallback_reason"] = None
         return obj
