@@ -42,6 +42,38 @@ def silhouette(X, labels):
 
 
 def choose_k(X, ks=(2, 3, 4, 5, 6, 8), seed=42):
-    """遍历候选 k, 返回 [(k, silhouette, inertia), ...]。"""
-    return [(k, silhouette(X, kmeans(X, k, seed)[0]), kmeans(X, k, seed)[2])
-            for k in ks]
+    """遍历候选 k, 返回 [(k, silhouette, inertia), ...]。
+
+    每个 k 只训练一次: 旧的实现里 `kmeans(...)[0]` 与 `kmeans(...)[2]` 各跑一遍,
+    同一 seed 结果相同但白算了一整次迭代(含 n×k×d 的距离矩阵), 属重复计算(BUG-08)。
+    """
+    out = []
+    for k in ks:
+        labels, _C, inertia = kmeans(X, k, seed)
+        out.append((k, silhouette(X, labels), inertia))
+    return out
+
+
+def adjusted_rand_index(a, b):
+    """两个划分的调整兰德指数, 1 = 完全一致, 0 = 随机水平, 负 = 比随机还差。
+
+    不用 sklearn: 直接由列联表算 ARI = (ΣC(n_ij,2) - E) / (0.5(ΣC(a_i,2)+ΣC(b_j,2)) - E)。
+    """
+    a = np.asarray(a)
+    b = np.asarray(b)
+    if len(a) != len(b):
+        raise ValueError("两个划分长度不一致")
+    _, ai = np.unique(a, return_inverse=True)
+    _, bi = np.unique(b, return_inverse=True)
+    table = np.zeros((ai.max() + 1, bi.max() + 1), dtype=np.int64)
+    np.add.at(table, (ai, bi), 1)
+    c2 = lambda x: x * (x - 1) / 2.0
+    sum_ij = c2(table).sum()
+    sum_a = c2(table.sum(axis=1)).sum()
+    sum_b = c2(table.sum(axis=0)).sum()
+    n = c2(len(a))
+    expected = sum_a * sum_b / n
+    max_index = 0.5 * (sum_a + sum_b)
+    if max_index == expected:
+        return 1.0
+    return float((sum_ij - expected) / (max_index - expected))
