@@ -1,0 +1,29 @@
+{
+  "name": "cluster/choose-k/k2-seed17",
+  "tag": "",
+  "note": "K-Means k=2 多 seed",
+  "seed": 17,
+  "params": {
+    "k": 2,
+    "seed": 17,
+    "input": "inter-row-l2",
+    "iters": 100
+  },
+  "result": {
+    "silhouette": 0.143387,
+    "inertia": 205.1326,
+    "sizes": [
+      153,
+      167
+    ],
+    "ari_vs_dept": -0.000602
+  },
+  "sec": null,
+  "git": "4b06b2f",
+  "time": "2026-12-20T20:24:33",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}

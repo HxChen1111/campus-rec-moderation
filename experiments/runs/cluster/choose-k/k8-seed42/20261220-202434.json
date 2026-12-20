@@ -1,0 +1,35 @@
+{
+  "name": "cluster/choose-k/k8-seed42",
+  "tag": "",
+  "note": "K-Means k=8 多 seed",
+  "seed": 42,
+  "params": {
+    "k": 8,
+    "seed": 42,
+    "input": "inter-row-l2",
+    "iters": 100
+  },
+  "result": {
+    "silhouette": 0.089513,
+    "inertia": 177.578,
+    "sizes": [
+      15,
+      22,
+      68,
+      15,
+      79,
+      25,
+      81,
+      15
+    ],
+    "ari_vs_dept": -0.002339
+  },
+  "sec": null,
+  "git": "4b06b2f",
+  "time": "2026-12-20T20:24:34",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}

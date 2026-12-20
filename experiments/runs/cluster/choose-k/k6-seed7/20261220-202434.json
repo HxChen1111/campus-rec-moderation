@@ -1,0 +1,33 @@
+{
+  "name": "cluster/choose-k/k6-seed7",
+  "tag": "",
+  "note": "K-Means k=6 多 seed",
+  "seed": 7,
+  "params": {
+    "k": 6,
+    "seed": 7,
+    "input": "inter-row-l2",
+    "iters": 100
+  },
+  "result": {
+    "silhouette": 0.096957,
+    "inertia": 183.4601,
+    "sizes": [
+      53,
+      114,
+      10,
+      26,
+      54,
+      63
+    ],
+    "ari_vs_dept": -0.00111
+  },
+  "sec": null,
+  "git": "4b06b2f",
+  "time": "2026-12-20T20:24:34",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}

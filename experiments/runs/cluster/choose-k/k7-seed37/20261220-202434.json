@@ -1,0 +1,34 @@
+{
+  "name": "cluster/choose-k/k7-seed37",
+  "tag": "",
+  "note": "K-Means k=7 多 seed",
+  "seed": 37,
+  "params": {
+    "k": 7,
+    "seed": 37,
+    "input": "inter-row-l2",
+    "iters": 100
+  },
+  "result": {
+    "silhouette": 0.015656,
+    "inertia": 177.2097,
+    "sizes": [
+      23,
+      27,
+      8,
+      76,
+      72,
+      69,
+      45
+    ],
+    "ari_vs_dept": -0.007263
+  },
+  "sec": null,
+  "git": "4b06b2f",
+  "time": "2026-12-20T20:24:34",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}

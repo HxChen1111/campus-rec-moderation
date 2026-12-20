@@ -1,0 +1,32 @@
+{
+  "name": "cluster/choose-k/k5-seed7",
+  "tag": "",
+  "note": "K-Means k=5 多 seed",
+  "seed": 7,
+  "params": {
+    "k": 5,
+    "seed": 7,
+    "input": "inter-row-l2",
+    "iters": 100
+  },
+  "result": {
+    "silhouette": 0.083745,
+    "inertia": 186.2728,
+    "sizes": [
+      92,
+      82,
+      46,
+      78,
+      22
+    ],
+    "ari_vs_dept": -0.002943
+  },
+  "sec": null,
+  "git": "4b06b2f",
+  "time": "2026-12-20T20:24:34",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}
