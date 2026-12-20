@@ -1,0 +1,98 @@
+{
+  "name": "perf/p95-before",
+  "tag": "",
+  "note": "12/20 推荐接口 P95 基线（优化前）：200 次请求、前 20 次预热丢弃，记录客户端 P50/P95/P99 与服务端四段耗时，供 12/26 优化后对照",
+  "seed": 42,
+  "params": {
+    "variant": "before",
+    "endpoint": "/api/recommend",
+    "method": "GET urllib",
+    "base_url": "http://127.0.0.1:8000",
+    "user_id_template": "u00XX（u0001-u0320）",
+    "k": 10,
+    "n_measured": 200,
+    "n_warmup_discarded": 20,
+    "warmup_users": "u0001-u0020",
+    "measure_users": "u0021-u0220",
+    "cache_policy": "所有请求使用互不重叠用户 => 全部为 cache miss 完整四段路径",
+    "percentile_definition": "线性插值（与 numpy.percentile 默认一致），客户端耗时=urllib 请求往返",
+    "segments": {
+      "score": "ENGINE['rec'].score(R)",
+      "sort": "argsort + 已交互过滤 + Top-K + items 映射",
+      "explain": "循环构造推荐结果并调用 ENGINE['llm'].explain",
+      "audit": "写入 ENGINE['cache'] 与 ENGINE['perf_audit']"
+    }
+  },
+  "result": {
+    "p50_ms": 1.6261930000212033,
+    "p95_ms": 2.228273849985385,
+    "p99_ms": 2.80746228997259,
+    "client_total": {
+      "p50_ms": 1.6261930000212033,
+      "p95_ms": 2.228273849985385,
+      "p99_ms": 2.80746228997259,
+      "mean_ms": 1.7185887700026115,
+      "min_ms": 1.4410859999998138,
+      "max_ms": 4.299047000017708
+    },
+    "server_total": {
+      "p50_ms": 0.39825,
+      "p95_ms": 0.5887050000000001,
+      "p99_ms": 0.6413409999999999,
+      "mean_ms": 0.42021299999999995,
+      "min_ms": 0.3442,
+      "max_ms": 0.6642
+    },
+    "segments_ms": {
+      "score": {
+        "p50_ms": 0.32115,
+        "p95_ms": 0.490225,
+        "p99_ms": 0.5227839999999998,
+        "mean_ms": 0.33823000000000003,
+        "min_ms": 0.2803,
+        "max_ms": 0.5835
+      },
+      "sort": {
+        "p50_ms": 0.0257,
+        "p95_ms": 0.050350000000000006,
+        "p99_ms": 0.06300599999999999,
+        "mean_ms": 0.028921000000000002,
+        "min_ms": 0.0228,
+        "max_ms": 0.0638
+      },
+      "explain": {
+        "p50_ms": 0.04,
+        "p95_ms": 0.08538000000000003,
+        "p99_ms": 0.10461399999999998,
+        "mean_ms": 0.049404,
+        "min_ms": 0.0264,
+        "max_ms": 0.1088
+      },
+      "audit": {
+        "p50_ms": 0.0009,
+        "p95_ms": 0.0015050000000000011,
+        "p99_ms": 0.0028,
+        "mean_ms": 0.0010295,
+        "min_ms": 0.0007,
+        "max_ms": 0.0042
+      }
+    },
+    "slowest_segment_by_p95": "score",
+    "slowest_segment_p95_ms": 0.490225,
+    "warmup": {
+      "n_requests": 20,
+      "discarded": true,
+      "warm_sec": 0.01
+    },
+    "cache_hits": 0,
+    "cache_misses": 200
+  },
+  "sec": 0.416,
+  "git": "31d603b",
+  "time": "2026-12-20T20:58:31",
+  "env": {
+    "python": "3.12.11",
+    "platform": "Linux-6.6.95.bck.4-rc6-amd64-x86_64-with-glibc2.35",
+    "numpy": "2.5.5"
+  }
+}
