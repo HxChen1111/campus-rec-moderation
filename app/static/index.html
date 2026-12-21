@@ -36,6 +36,11 @@ tr.degraded{background:#12151a;opacity:.72}
 tr.degraded td{color:var(--dim)}
 .degraded-badge{display:inline-block;font-size:11px;line-height:1.5;padding:0 6px;border:1px solid var(--dim);border-radius:999px;color:var(--dim);margin-left:6px;vertical-align:middle}
 .evidence-cell{max-width:300px}
+.audit-result{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;line-height:1.7;font-size:13px;color:var(--fg)}
+.audit-result.passed{border-color:rgba(62,207,142,.5);background:rgba(62,207,142,.07)}
+.audit-result.blocked{border-color:rgba(242,85,90,.55);background:rgba(242,85,90,.08)}
+.audit-result .reason{margin-top:4px;color:#ffd58a}
+.audit-result .full-text{margin-top:4px;color:#cfd6e2}
 .muted{color:var(--dim);font-size:13px}
 </style>
 </head>
@@ -88,7 +93,7 @@ function degradedBadge(x){return x.degraded===true?`<span class="degraded-badge"
 async function api(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json();}
 async function stats(){const s=await api('/api/stats');$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model}`;}
 async function login(){const uid=$('#uid').value.trim();try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});$('#who').textContent='当前：'+r.name;rec();}catch(e){alert(e.message);}}
-async function publish(){const t=$('#txt').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});$('#auditBox').innerHTML=`审核结果 <span class="tag ${r.audit.label}">${r.audit.label}</span> 置信度 ${r.audit.confidence} · 证据「${r.audit.evidence}」 · ${r.published?'已发布':'已拦截'}`;$('#txt').value='';logs();}catch(e){alert(e.message);}}
+async function publish(){const t=$('#txt').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});const a=r.audit;if(r.published){$('#auditBox').innerHTML=`<div class="audit-result passed"><b>审核通过，已发布</b> <span class="tag ${esc(a.label)}">${esc(a.label)}</span>${degradedBadge(a)} <span class="muted">置信度 ${esc(a.confidence)}</span></div>`;}else{const ev=a.evidence?`「${esc(a.evidence)}」`:`<span class="muted">${esc(a.fallback_reason||'未给出证据片段')}</span>`;$('#auditBox').innerHTML=`<div class="audit-result blocked"><div><b>发布被拦截</b> <span class="tag ${esc(a.label)}">${esc(a.label)}</span>${degradedBadge(a)} <span class="muted">置信度 ${esc(a.confidence)}</span></div><div class="reason">拦截依据：${ev}</div><div class="full-text">原文命中位置：${highlightSpan(t,a.evidence_span)}</div></div>`;}$('#txt').value='';logs();}catch(e){$('#auditBox').innerHTML=`<div class="audit-result blocked">发布失败：${esc(e.message)}</div>`;}}
 async function rec(){const uid=$('#uid').value.trim(),k=$('#k').value;try{const list=await api(`/api/recommend?user_id=${uid}&k=${k}`);$('#recs').innerHTML=list.length?list.map(x=>`<div class="card"><div class="t">${x.title}</div><div class="m">${x.category} · 分数 ${x.score}</div><div class="r">${x.reason}</div></div>`).join(''):'<div class="muted">暂无推荐</div>';}catch(e){$('#recs').innerHTML=`<div class="muted">${e.message}</div>`;}}
 async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>{const deg=x.degraded===true;const ev=x.evidence?`「${esc(x.evidence)}」`:`<span class="muted">无证据${x.fallback_reason?` · ${esc(x.fallback_reason)}`:''}</span>`;return `<tr class="${deg?'degraded':''}"><td>${highlightSpan(x.text,x.evidence_span)}</td><td><span class="tag ${esc(x.label)}">${esc(x.label)}</span>${degradedBadge(x)}</td><td>${esc(x.confidence)}</td><td class="evidence-cell">${ev}</td></tr>`;}).join('')||'<tr><td colspan="4" class="muted">暂无审核记录</td></tr>';}
 stats();logs();setInterval(stats,15000);

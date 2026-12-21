@@ -36,7 +36,7 @@ git checkout dev && git pull origin dev
 | **12/18** | **修 BUG-04 + BUG-06 + 证据校验 + 解析压测** | `ml/llm_client.py`、`experiments/b_llm_parse_stress.py` | 3h | ☑ |
 | 12/19 | 修 BUG-03 证据抽取 + 回溯率对照 | `ml/llm_client.py`、`experiments/b_llm_evidence.py` | 3h | ☑ |
 | 12/20 | P95 基线测量（优化前） | `experiments/b_perf_bench.py`、`app/main.py` | 3h | ☑ |
-| 12/21 | 前端两页改造（证据高亮 + 降级标记） | `app/static/index.html` | 3h | ☐ |
+| 12/21 | 前端两页改造（证据高亮 + 降级标记） | `app/static/index.html` | 3h | ☑ |
 | 12/22 | 复现手册 + 换机自检（阶段验收） | `docs/复现手册.md` | 2h | ☐ |
 | 12/23 | 修 BUG-02 候选过滤 + 线上线下一致性 | `app/main.py`（`ml/recommend.py` 走 PR） | 3h | ☐ |
 | 12/24 | 推荐理由可核验 | `app/main.py` | 3h | ☐ |
