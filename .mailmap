@@ -1,0 +1,3 @@
+# 网页端合并（PR Merge）会把作者名写成 GitHub 显示名 Miner，邮箱仍是同一账号，
+# 用 mailmap 归并到 HxChen1111，保证 git shortlog -sn 只出现两个作者。
+HxChen1111 <63511309+HxChen1111@users.noreply.github.com> Miner <63511309+HxChen1111@users.noreply.github.com>
