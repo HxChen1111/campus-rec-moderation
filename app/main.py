@@ -85,8 +85,12 @@ def recommend(user_id: str, k: int = 10):
     score_ms = (time.perf_counter() - t0) * 1000
 
     t0 = time.perf_counter()
-    # 过滤掉该用户已经交互过的内容, 只保留未读候选
-    cand = [j for j in np.argsort(S[i])[::-1] if R[i, j] > 0][:k]
+    # 过滤掉该用户已经交互过的内容, 只保留未读候选（BUG-02：R[i, j] == 0）
+    if hasattr(RC, "rec_candidates"):
+        cand = RC.rec_candidates(S, R, i, k)
+    else:
+        # 公共候选函数 PR 合入前的等价实现，保证 dev 可运行
+        cand = [j for j in np.argsort(S[i])[::-1] if R[i, j] == 0][:k]
     items = {it["item_id"]: it for it in DATA["items"]}
     sort_ms = (time.perf_counter() - t0) * 1000
 
