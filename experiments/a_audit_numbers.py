@@ -215,6 +215,16 @@ def main():
     a.check("修复前 P@10", 0.1422, broken["p@10"], src)
     a.check("修复后冷启动 P@10", 0.03, fixed["cold_p@10"], src)
     a.check("修复前冷启动 P@10（基线 0.01 现象）", 0.01, broken["cold_p@10"], src)
+    # 12/23 补到 5 个切分种子, 文档改用均值口径, 这几个数必须回查得到
+    sm = d["result"]["summary"]
+    a.check("种子个数", 5, len(d["params"]["split_seeds"]), src)
+    a.check("5 种子 修复后 P@10 均值", 0.1920, sm["fixed"]["p@10"], src)
+    a.check("5 种子 修复前 P@10 均值", 0.1391, sm["unfixed"]["p@10"], src)
+    a.check("5 种子 修复后 R@10 均值", 0.6336, sm["fixed"]["r@10"], src)
+    a.check("5 种子 修复前 R@10 均值", 0.4588, sm["unfixed"]["r@10"], src)
+    a.check("5 种子 修复后冷启动均值", 0.0220, sm["fixed"]["cold_p@10"], src)
+    a.check("5 种子 修复前冷启动均值", 0.0070, sm["unfixed"]["cold_p@10"], src)
+    a.check("冷启动提升倍数", 3.14, sm["cold_multiple"], src)
 
     # ── 8. 大模型（B 线 12/17–19）──────────────────────────────
     section("八、大模型解析与证据回溯（12/17–19）")

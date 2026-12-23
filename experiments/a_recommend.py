@@ -321,53 +321,77 @@ def write_summary(base_tbl, topk_meta, mf_meta, ep_meta, alpha_meta, bug):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="只跑 1 个种子")
+    ap.add_argument("--seeds", default="42,7,17,27,37",
+                    help="切分种子列表, 默认 5 个(42,7,17,27,37); BUG-01 的冷启动提升按这里的均值算")
+    ap.add_argument("--only", default="", help="只跑某几段, 逗号分隔: baseline,topk,mf,epochs,alpha,bug01")
     a = ap.parse_args()
 
-    seeds = [BASE["split_seed"]] if a.quick else [42, 7, 17]
+    seeds = [BASE["split_seed"]] if a.quick else [int(x) for x in a.seeds.split(",") if x.strip()]
+    only = {x.strip() for x in a.only.split(",") if x.strip()}
+
+    def want(name):
+        return not only or name in only
+
     _, R, W = build()
     print(f"R = {R.shape}, 交互 {int(R.sum())}, 社交边 {int((W > 0).sum() // 2)}")
+    print(f"切分种子 {seeds}" + (f"; 只跑 {sorted(only)}" if only else ""))
 
-    t0 = time.time()
-    rows, base_tbl, n_cold = run_baseline(R, W, seeds)
-    record(name="recommend/baseline", params=dict(BASE, split_seeds=seeds),
-           result={"rows": rows, "table": base_tbl, "cold_users": n_cold},
-           seed=BASE["split_seed"], sec=time.time() - t0,
-           note="任务书 3.2 起手式：核对 reports/recommend.json 能否复现")
+    base_tbl = topk_meta = mf_meta = ep_meta = alpha_meta = bug = None
+    t_all = time.time()
 
-    t0 = time.time()
-    topk_rows, topk_meta = run_itemknn_topk(R, W)
-    record(name="recommend/itemknn-topk", params={"topk_grid": [5, 10, 20, 30, 50, 80, 120]},
-           result={"rows": topk_rows, "best": topk_meta}, seed=BASE["split_seed"],
-           sec=time.time() - t0, note="ItemKNN 邻居数对 P@10 的影响")
+    if want("baseline"):
+        t0 = time.time()
+        rows, base_tbl, n_cold = run_baseline(R, W, seeds)
+        record(name="recommend/baseline", params=dict(BASE, split_seeds=seeds),
+               result={"rows": rows, "table": base_tbl, "cold_users": n_cold},
+               seed=BASE["split_seed"], sec=time.time() - t0,
+               note="任务书 3.2 起手式：核对 reports/recommend.json 能否复现")
 
-    t0 = time.time()
-    mf_rows, mf_meta = run_mf_grid(R, W)
-    record(name="recommend/mf-grid", params={"k_grid": [4, 8, 16, 32], "lam_grid": [0.01, 0.05, 0.2]},
-           result={"rows": mf_rows, "best": mf_meta}, seed=BASE["split_seed"],
-           sec=time.time() - t0, note="MF 因子数与正则强度的二维网格")
+    if want("topk"):
+        t0 = time.time()
+        topk_rows, topk_meta = run_itemknn_topk(R, W)
+        record(name="recommend/itemknn-topk", params={"topk_grid": [5, 10, 20, 30, 50, 80, 120]},
+               result={"rows": topk_rows, "best": topk_meta}, seed=BASE["split_seed"],
+               sec=time.time() - t0, note="ItemKNN 邻居数对 P@10 的影响")
 
-    t0 = time.time()
-    ep_rows, ep_meta = run_mf_epochs(R, W)
-    record(name="recommend/mf-epochs", params={"epoch_grid": [10, 20, 40, 80, 160], "k": 16, "lam": 0.05},
-           result={"rows": ep_rows, "meta": ep_meta}, seed=BASE["split_seed"],
-           sec=time.time() - t0, note="训练轮数是否收敛，兼作跨环境不可复现的成因证据")
+    if want("mf"):
+        t0 = time.time()
+        mf_rows, mf_meta = run_mf_grid(R, W)
+        record(name="recommend/mf-grid", params={"k_grid": [4, 8, 16, 32], "lam_grid": [0.01, 0.05, 0.2]},
+               result={"rows": mf_rows, "best": mf_meta}, seed=BASE["split_seed"],
+               sec=time.time() - t0, note="MF 因子数与正则强度的二维网格")
 
-    t0 = time.time()
-    fx, uf, alpha_meta = run_social_alpha(R, W)
-    record(name="recommend/social-alpha", params={"alpha_grid": [0.0, 0.1, 0.3, 0.6, 1.0]},
-           result={"fixed": fx, "unfixed": uf, "best": alpha_meta},
-           seed=BASE["split_seed"], sec=time.time() - t0,
-           note="社交正则强度扫描，修复前后对照")
+    if want("epochs"):
+        t0 = time.time()
+        ep_rows, ep_meta = run_mf_epochs(R, W)
+        record(name="recommend/mf-epochs", params={"epoch_grid": [10, 20, 40, 80, 160], "k": 16, "lam": 0.05},
+               result={"rows": ep_rows, "meta": ep_meta}, seed=BASE["split_seed"],
+               sec=time.time() - t0, note="训练轮数是否收敛，兼作跨环境不可复现的成因证据")
 
-    t0 = time.time()
-    bug_rows, bug = run_bug01(R, W, seeds)
-    record(name="recommend/bug01", params=dict(BASE, split_seeds=seeds),
-           result={"rows": bug_rows, "summary": bug}, seed=BASE["split_seed"],
-           sec=time.time() - t0, tag="",
-           note="BUG-01 社交正则符号修复的净收益（同超参同切分，只改符号）")
+    if want("alpha"):
+        t0 = time.time()
+        fx, uf, alpha_meta = run_social_alpha(R, W)
+        record(name="recommend/social-alpha", params={"alpha_grid": [0.0, 0.1, 0.3, 0.6, 1.0]},
+               result={"fixed": fx, "unfixed": uf, "best": alpha_meta},
+               seed=BASE["split_seed"], sec=time.time() - t0,
+               note="社交正则强度扫描，修复前后对照")
 
-    write_summary(base_tbl, topk_meta, mf_meta, ep_meta, alpha_meta, bug)
-    print(f"\n总计 {time.time() - t0:.1f}s 以外的部分已完成；BUG-01 冷启动提升 {bug['cold_multiple']}×")
+    if want("bug01"):
+        t0 = time.time()
+        bug_rows, bug = run_bug01(R, W, seeds)
+        record(name="recommend/bug01", params=dict(BASE, split_seeds=seeds),
+               result={"rows": bug_rows, "summary": bug}, seed=BASE["split_seed"],
+               sec=time.time() - t0, tag="",
+               note="BUG-01 社交正则符号修复的净收益（同超参同切分，只改符号）")
+        print(f"[bug01] 冷启动 P@10 {bug['unfixed']['cold_p@10']:.4f} → {bug['fixed']['cold_p@10']:.4f}"
+              f"（{bug['cold_multiple']}×）, {len(seeds)} 个切分种子均值")
+
+    if all(x is not None for x in (base_tbl, topk_meta, mf_meta, ep_meta, alpha_meta, bug)):
+        write_summary(base_tbl, topk_meta, mf_meta, ep_meta, alpha_meta, bug)
+    else:
+        print("[skip] 未跑全部段落, 不重写 summary.md（避免用缺段数据覆盖）")
+
+    print(f"\n总用时 {time.time() - t_all:.1f}s")
 
 
 if __name__ == "__main__":
