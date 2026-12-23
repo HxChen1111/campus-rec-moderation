@@ -1,0 +1,49 @@
+{
+  "name": "recommend/cand-consistency",
+  "tag": "",
+  "note": "BUG-02 验收：离线 precision_at_k 候选 vs 线上接口 Top-10，要求 20/20 一致",
+  "seed": 42,
+  "params": {
+    "k": 10,
+    "users": 20,
+    "seed": 42,
+    "topk": 30,
+    "shared_rec_candidates": true
+  },
+  "result": {
+    "matched": 20,
+    "total": 20,
+    "rate": 1.0,
+    "user_ids": [
+      "u0013",
+      "u0014",
+      "u0016",
+      "u0017",
+      "u0045",
+      "u0048",
+      "u0053",
+      "u0058",
+      "u0072",
+      "u0112",
+      "u0115",
+      "u0120",
+      "u0126",
+      "u0141",
+      "u0217",
+      "u0259",
+      "u0280",
+      "u0288",
+      "u0303",
+      "u0309"
+    ],
+    "mismatches": []
+  },
+  "sec": 2.172,
+  "git": "26264b0",
+  "time": "2026-12-23T14:22:40",
+  "env": {
+    "python": "3.12.11",
+    "platform": "Linux-6.6.95.bck.4-rc6-amd64-x86_64-with-glibc2.35",
+    "numpy": "2.5.5"
+  }
+}
