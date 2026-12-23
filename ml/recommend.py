@@ -102,12 +102,17 @@ class SocialMF:
         return self.P_ @ self.Q_.T
 
 
+def rec_candidates(S, R_train, i, k=10):
+    """返回用户 i 排除训练集已交互物品后的 Top-K 候选下标（离线与线上共用）。"""
+    return [j for j in np.argsort(S[i])[::-1] if R_train[i, j] == 0][:k]
+
+
 def precision_at_k(R_train, R_test, S, k=10):
     """P@K: 在留出集上统计, 候选池排除训练集已交互物品。"""
     n = R_train.shape[0]
     hit = 0.0
     for i in range(n):
-        cand = [j for j in np.argsort(S[i])[::-1] if R_train[i, j] == 0][:k]
+        cand = rec_candidates(S, R_train, i, k)
         hit += sum(R_test[i, j] for j in cand)
     return float(hit / (n * k))
 
@@ -115,7 +120,7 @@ def precision_at_k(R_train, R_test, S, k=10):
 def recall_at_k(R_train, R_test, S, k=10):
     hit, total = 0.0, float(R_test.sum())
     for i in range(R_train.shape[0]):
-        cand = [j for j in np.argsort(S[i])[::-1] if R_train[i, j] == 0][:k]
+        cand = rec_candidates(S, R_train, i, k)
         hit += sum(R_test[i, j] for j in cand)
     return float(hit / total) if total else 0.0
 
@@ -127,6 +132,6 @@ def cold_start_users(R_train, R_test, S, k=10, min_inter=3):
         return 0.0, 0
     hit = 0.0
     for i in cold:
-        cand = [j for j in np.argsort(S[i])[::-1] if R_train[i, j] == 0][:k]
+        cand = rec_candidates(S, R_train, i, k)
         hit += sum(R_test[i, j] for j in cand)
     return float(hit / (len(cold) * k)), int(len(cold))
