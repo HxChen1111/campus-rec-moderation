@@ -1,0 +1,172 @@
+{
+  "name": "recommend/cold-start",
+  "tag": "",
+  "note": "冷启动四方案对比: 纯 SocialMF / 社交传播初始化 / 热度兜底 / 混合",
+  "seed": 42,
+  "params": {
+    "seeds": [
+      42
+    ],
+    "k": 16,
+    "cold_min": 3,
+    "ratio": 0.2,
+    "split_seed": 42,
+    "model_seed": 42,
+    "epochs": 40,
+    "topk": 30,
+    "lam": 0.05,
+    "alpha": 0.6,
+    "mix": {
+      "social": 0.5,
+      "popular": 0.3,
+      "category": 0.2
+    },
+    "category_names": [
+      "二手交易",
+      "失物招领",
+      "社团活动",
+      "讲座信息",
+      "课程资料"
+    ]
+  },
+  "result": {
+    "rows": [
+      {
+        "seed": 42,
+        "plain": {
+          "cold_p@10": 0.03,
+          "cold_hits": 6,
+          "cold_users": 20,
+          "p@10_all": 0.195
+        },
+        "init": {
+          "cold_p@10": 0.045,
+          "cold_hits": 9,
+          "cold_users": 20,
+          "p@10_all": 0.1975
+        },
+        "popular": {
+          "cold_p@10": 0.03,
+          "cold_hits": 6,
+          "cold_users": 20,
+          "p@10_all": 0.195
+        },
+        "mix": {
+          "cold_p@10": 0.04,
+          "cold_hits": 8,
+          "cold_users": 20,
+          "p@10_all": 0.1956
+        },
+        "_cos_plain_vs_init": 0.9238
+      }
+    ],
+    "summary": {
+      "plain": {
+        "mean": 0.03,
+        "std": 0.0,
+        "min": 0.03,
+        "max": 0.03,
+        "hits_total": 6
+      },
+      "init": {
+        "mean": 0.045,
+        "std": 0.0,
+        "min": 0.045,
+        "max": 0.045,
+        "hits_total": 9,
+        "paired_vs_plain": [
+          0.015
+        ],
+        "wins": 1,
+        "ties": 0
+      },
+      "popular": {
+        "mean": 0.03,
+        "std": 0.0,
+        "min": 0.03,
+        "max": 0.03,
+        "hits_total": 6,
+        "paired_vs_plain": [
+          0.0
+        ],
+        "wins": 0,
+        "ties": 1
+      },
+      "mix": {
+        "mean": 0.04,
+        "std": 0.0,
+        "min": 0.04,
+        "max": 0.04,
+        "hits_total": 8,
+        "paired_vs_plain": [
+          0.01
+        ],
+        "wins": 1,
+        "ties": 0
+      }
+    },
+    "cold_stats": {
+      "n_cold": 20,
+      "deg_cold": [
+        4.325,
+        4.458,
+        4.76,
+        5.201,
+        2.122,
+        3.975,
+        8.892,
+        3.743,
+        3.761,
+        1.069,
+        5.57,
+        4.818,
+        4.406,
+        4.411,
+        3.276,
+        3.389,
+        1.396,
+        3.686,
+        5.553,
+        4.102
+      ],
+      "deg_cold_mean": 4.146,
+      "deg_all_mean": 3.92,
+      "deg_zero": 0,
+      "deg_le1": 0,
+      "inter_cold": [
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        0
+      ],
+      "neigh_inter_mean": 13.0,
+      "neigh_inter_all_mean": 13.5,
+      "reg_chain_steps": 800
+    },
+    "note": "四方案只改冷用户行, 非冷用户一律 SocialMF, 因此 p@10_all 应四方案相同"
+  },
+  "sec": 1.515,
+  "git": "c61354c",
+  "time": "2026-12-24T13:46:58",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}

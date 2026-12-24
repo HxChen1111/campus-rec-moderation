@@ -246,6 +246,22 @@ def main():
     r = d["result"]
     a.check("span 对齐（修正前，无 span）", 0.0, r["span_aligned_rate"], src)
 
+    # ── 9. 冷启动四方案（A 线 12/24）─────────────────────────────
+    section("九、冷启动四方案（12/24，4 方案 × 5 种子）")
+    d, src = latest("recommend/cold-start/*.json")
+    s = d["result"]["summary"]
+    st = d["result"]["cold_stats"]
+    a.check("冷用户人数", 20, st["n_cold"], src)
+    a.check("纯 SocialMF 冷启 P@10", 0.022, s["plain"]["mean"], src)
+    a.check("社交传播初始化冷启 P@10", 0.031, s["init"]["mean"], src)
+    a.check("热度兜底冷启 P@10", 0.023, s["popular"]["mean"], src)
+    a.check("混合方案冷启 P@10", 0.032, s["mix"]["mean"], src)
+    a.check("初始化 5 种子配对 4 正 1 负", [0.015, 0.005, 0.02, -0.005, 0.01], s["init"]["paired_vs_plain"], src)
+    a.check("冷用户平均邻居数（全网 6.07）", 6.45, st["nbr_cold_mean"], src)
+    a.check("冷用户零邻居人数", 0, st["nbr_zero"], src)
+    a.check("正则 40 轮累计收缩", 0.6349, st["reg_shrink_after_epochs"], src)
+    a.check("初始化前后向量余弦（均值）", 0.9246, round(sum(r["_cos_plain_vs_init"] for r in d["result"]["rows"]) / len(d["result"]["rows"]), 4), src)
+
     # ── 汇总 ───────────────────────────────────────────────────
     total = a.ok + len(a.bad)
     print(f"\n{'='*64}")

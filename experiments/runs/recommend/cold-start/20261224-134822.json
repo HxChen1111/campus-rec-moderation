@@ -1,0 +1,327 @@
+{
+  "name": "recommend/cold-start",
+  "tag": "",
+  "note": "冷启动四方案对比: 纯 SocialMF / 社交传播初始化 / 热度兜底 / 混合",
+  "seed": 42,
+  "params": {
+    "seeds": [
+      42,
+      7,
+      17,
+      27,
+      37
+    ],
+    "k": 16,
+    "cold_min": 3,
+    "ratio": 0.2,
+    "split_seed": 42,
+    "model_seed": 42,
+    "epochs": 40,
+    "topk": 30,
+    "lam": 0.05,
+    "alpha": 0.6,
+    "mix": {
+      "social": 0.5,
+      "popular": 0.3,
+      "category": 0.2
+    },
+    "category_names": [
+      "二手交易",
+      "失物招领",
+      "社团活动",
+      "讲座信息",
+      "课程资料"
+    ]
+  },
+  "result": {
+    "rows": [
+      {
+        "seed": 42,
+        "plain": {
+          "cold_p@10": 0.03,
+          "cold_hits": 6,
+          "cold_users": 20,
+          "p@10_all": 0.195
+        },
+        "init": {
+          "cold_p@10": 0.045,
+          "cold_hits": 9,
+          "cold_users": 20,
+          "p@10_all": 0.1975
+        },
+        "popular": {
+          "cold_p@10": 0.03,
+          "cold_hits": 6,
+          "cold_users": 20,
+          "p@10_all": 0.195
+        },
+        "mix": {
+          "cold_p@10": 0.04,
+          "cold_hits": 8,
+          "cold_users": 20,
+          "p@10_all": 0.1956
+        },
+        "_cos_plain_vs_init": 0.9238
+      },
+      {
+        "seed": 7,
+        "plain": {
+          "cold_p@10": 0.03,
+          "cold_hits": 6,
+          "cold_users": 20,
+          "p@10_all": 0.1909
+        },
+        "init": {
+          "cold_p@10": 0.035,
+          "cold_hits": 7,
+          "cold_users": 20,
+          "p@10_all": 0.195
+        },
+        "popular": {
+          "cold_p@10": 0.025,
+          "cold_hits": 5,
+          "cold_users": 20,
+          "p@10_all": 0.1906
+        },
+        "mix": {
+          "cold_p@10": 0.05,
+          "cold_hits": 10,
+          "cold_users": 20,
+          "p@10_all": 0.1922
+        },
+        "_cos_plain_vs_init": 0.9243
+      },
+      {
+        "seed": 17,
+        "plain": {
+          "cold_p@10": 0.01,
+          "cold_hits": 2,
+          "cold_users": 20,
+          "p@10_all": 0.1859
+        },
+        "init": {
+          "cold_p@10": 0.03,
+          "cold_hits": 6,
+          "cold_users": 20,
+          "p@10_all": 0.1872
+        },
+        "popular": {
+          "cold_p@10": 0.02,
+          "cold_hits": 4,
+          "cold_users": 20,
+          "p@10_all": 0.1866
+        },
+        "mix": {
+          "cold_p@10": 0.035,
+          "cold_hits": 7,
+          "cold_users": 20,
+          "p@10_all": 0.1875
+        },
+        "_cos_plain_vs_init": 0.9241
+      },
+      {
+        "seed": 27,
+        "plain": {
+          "cold_p@10": 0.03,
+          "cold_hits": 6,
+          "cold_users": 20,
+          "p@10_all": 0.1934
+        },
+        "init": {
+          "cold_p@10": 0.025,
+          "cold_hits": 5,
+          "cold_users": 20,
+          "p@10_all": 0.1925
+        },
+        "popular": {
+          "cold_p@10": 0.03,
+          "cold_hits": 6,
+          "cold_users": 20,
+          "p@10_all": 0.1934
+        },
+        "mix": {
+          "cold_p@10": 0.025,
+          "cold_hits": 5,
+          "cold_users": 20,
+          "p@10_all": 0.1931
+        },
+        "_cos_plain_vs_init": 0.9256
+      },
+      {
+        "seed": 37,
+        "plain": {
+          "cold_p@10": 0.01,
+          "cold_hits": 2,
+          "cold_users": 20,
+          "p@10_all": 0.195
+        },
+        "init": {
+          "cold_p@10": 0.02,
+          "cold_hits": 4,
+          "cold_users": 20,
+          "p@10_all": 0.1956
+        },
+        "popular": {
+          "cold_p@10": 0.01,
+          "cold_hits": 2,
+          "cold_users": 20,
+          "p@10_all": 0.195
+        },
+        "mix": {
+          "cold_p@10": 0.01,
+          "cold_hits": 2,
+          "cold_users": 20,
+          "p@10_all": 0.195
+        },
+        "_cos_plain_vs_init": 0.9254
+      }
+    ],
+    "summary": {
+      "plain": {
+        "mean": 0.022,
+        "std": 0.0098,
+        "min": 0.01,
+        "max": 0.03,
+        "hits_total": 22
+      },
+      "init": {
+        "mean": 0.031,
+        "std": 0.0086,
+        "min": 0.02,
+        "max": 0.045,
+        "hits_total": 31,
+        "paired_vs_plain": [
+          0.015,
+          0.005,
+          0.02,
+          -0.005,
+          0.01
+        ],
+        "wins": 4,
+        "ties": 0
+      },
+      "popular": {
+        "mean": 0.023,
+        "std": 0.0075,
+        "min": 0.01,
+        "max": 0.03,
+        "hits_total": 23,
+        "paired_vs_plain": [
+          0.0,
+          -0.005,
+          0.01,
+          0.0,
+          0.0
+        ],
+        "wins": 1,
+        "ties": 3
+      },
+      "mix": {
+        "mean": 0.032,
+        "std": 0.0136,
+        "min": 0.01,
+        "max": 0.05,
+        "hits_total": 32,
+        "paired_vs_plain": [
+          0.01,
+          0.02,
+          0.025,
+          -0.005,
+          0.0
+        ],
+        "wins": 3,
+        "ties": 1
+      }
+    },
+    "cold_stats": {
+      "n_cold": 20,
+      "deg_cold": [
+        4.325,
+        4.458,
+        4.76,
+        5.201,
+        2.122,
+        3.975,
+        8.892,
+        3.743,
+        3.761,
+        1.069,
+        5.57,
+        4.818,
+        4.406,
+        4.411,
+        3.276,
+        3.389,
+        1.396,
+        3.686,
+        5.553,
+        4.102
+      ],
+      "deg_cold_mean": 4.146,
+      "deg_all_mean": 3.92,
+      "deg_zero": 0,
+      "deg_le1": 0,
+      "nbr_cold": [
+        8,
+        6,
+        7,
+        8,
+        4,
+        6,
+        15,
+        7,
+        6,
+        2,
+        9,
+        7,
+        7,
+        5,
+        5,
+        5,
+        3,
+        6,
+        7,
+        6
+      ],
+      "nbr_cold_mean": 6.45,
+      "nbr_all_mean": 6.069,
+      "nbr_zero": 0,
+      "reg_shrink_per_epoch": 0.02487,
+      "reg_shrink_after_epochs": 0.6349,
+      "inter_cold": [
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        0
+      ],
+      "neigh_inter_mean": 13.0,
+      "neigh_inter_all_mean": 13.5,
+      "reg_chain_steps": 800
+    },
+    "note": "四方案只改冷用户行, 非冷用户一律 SocialMF, 因此 p@10_all 应四方案相同"
+  },
+  "sec": 6.426,
+  "git": "c61354c",
+  "time": "2026-12-24T13:48:22",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}
