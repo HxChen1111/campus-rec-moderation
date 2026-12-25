@@ -40,7 +40,7 @@ git checkout dev && git pull origin dev
 | 12/22 | 复现手册 + 换机自检（阶段验收） | `docs/复现手册.md` | 2h | ☑ |
 | 12/23 | 修 BUG-02 候选过滤 + 线上线下一致性 | `app/main.py`（`ml/recommend.py` 走 PR） | 3h | ☑ |
 | 12/24 | 推荐理由可核验 | `app/main.py` | 3h | ☑ |
-| 12/25 | 修 BUG-07 预计算/缓存/批处理 | `app/main.py` | 4h | ☐ |
+| 12/25 | 修 BUG-07 预计算/缓存/批处理 | `app/main.py` | 4h | ☑ |
 | 12/26 | P95 优化后测量 + 五段分解 | `experiments/b_perf_bench.py` | 2h | ☐ |
 | 12/27 | 联调 + 录屏 | — | 3h | ☐ |
 | 12/28 | 报告系统章节 + 分工表 + PPT | 报告、PPT | 5h | ☐ |
