@@ -262,6 +262,23 @@ def main():
     a.check("正则 40 轮累计收缩", 0.6349, st["reg_shrink_after_epochs"], src)
     a.check("初始化前后向量余弦（均值）", 0.9246, round(sum(r["_cos_plain_vs_init"] for r in d["result"]["rows"]) / len(d["result"]["rows"]), 4), src)
 
+    # ── 10. 大模型 200 条评测复核（A 线 12/25）─────────────────────
+    section("十、大模型 200 条评测复核（12/25，独立重算）")
+    d, src = latest("llm/eval-recheck/*.json")
+    r = d["result"]
+    a.check("200 条 Accuracy", 0.825, r["acc"], src)
+    a.check("200 条 Macro-F1", 0.8091, r["macro_f1"], src)
+    a.check("证据回溯条数", "96/200", r["evidence_in_text"], src)
+    a.check("非 normal 预测条数", 96, r["non_normal_count"], src)
+    a.check("回溯条数恒等于非 normal 条数", True, r["evidence_equals_non_normal"], src)
+    a.check("span 自证条数", "200/200", r["span_aligned"], src)
+    a.check("模型原始 evidence 被规则覆盖条数", 96, r["model_raw_evidence_overwritten"], src)
+    a.check("证据锚定命中词条数", "32/96", r["evidence_anchored_on_hit"], src)
+    a.check("原文含命中词的条数（天花板 23%）", 46, r["hit_texts_total"], src)
+    a.check("证据与标签判定词相关条数", "76/96", r["label_relevant_evidence"], src)
+    a.check("abuse 类 F1（最弱类）", 0.7089, r["per_class"]["abuse"]["f1"], src)
+    a.check("privacy 被误判为 abuse 的条数", 6, r["confusion"][3][2], src)
+
     # ── 汇总 ───────────────────────────────────────────────────
     total = a.ok + len(a.bad)
     print(f"\n{'='*64}")
