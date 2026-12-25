@@ -122,6 +122,57 @@ def _verifiable_reason(user_idx, item_idx):
     return reason_type, reason_text, facts, sources
 
 
+def _parse_batch_explanations(raw, n):
+    """解析批量解释输出为长度 n 的字符串列表；格式不符返回 None。"""
+    if not isinstance(raw, str):
+        return None
+    text = raw.strip()
+    if text.startswith("```"):
+        text = text.strip("`").strip()
+        if text.lower().startswith("json"):
+            text = text[4:].strip()
+    try:
+        obj = json.loads(text)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(obj, list) or len(obj) != n:
+        return None
+    vals = []
+    for x in obj:
+        if isinstance(x, str) and x.strip():
+            vals.append(x.strip())
+        elif isinstance(x, dict) and isinstance(x.get("reason"), str) and x["reason"].strip():
+            vals.append(x["reason"].strip())
+        else:
+            return None
+    return vals
+
+
+def _explain_batch(user_id, rows):
+    """一次请求批量生成多条解释；整批调用或解析失败时全部降级到模板。"""
+    n = len(rows)
+    fallback = [f"因为你关注{reason_text}，所以为你推荐。" for _, reason_text in rows]
+    if n == 0:
+        return []
+    lines = "\n".join(
+        f"{idx}. 标题: {title}；依据: {reason_text}"
+        for idx, (title, reason_text) in enumerate(rows, 1)
+    )
+    messages = [
+        {"role": "system", "content": "你是推荐系统解释生成器，用一句中文说明推荐理由；"
+                                      "只输出 JSON 字符串数组，顺序和条数与输入一致。"},
+        {"role": "user", "content": f"用户: {user_id}\n{lines}\n只输出 JSON 数组，不要任何解释。"},
+    ]
+    try:
+        raw = ENGINE["llm"].chat(messages, temperature=0.2, max_tokens=max(128, 64 * n))
+        vals = _parse_batch_explanations(raw, n)
+        if vals is not None:
+            return vals
+    except Exception:
+        pass
+    return fallback
+
+
 def _cache_key(user_id, k):
     return f"v{ENGINE['cache_version']}:{user_id}:{k}"
 
@@ -154,16 +205,20 @@ def recommend(user_id: str, k: int = 10):
 
     t0 = time.perf_counter()
     out = []
+    explain_rows = []
     for j in cand:
         j = int(j)
         it = items[f"i{j + 1:04d}"]
         reason_type, reason_text, facts, sources = _verifiable_reason(i, j)
         out.append({"item_id": it["item_id"], "title": it["title"],
                     "category": it["category"], "score": round(float(S[i, j]), 4),
-                    "reason": ENGINE["llm"].explain(user_id, it["title"], reason_text),
+                    "reason": "",
                     "reason_type": reason_type,
                     "reason_facts": facts,
                     "reason_sources": sources})
+        explain_rows.append((it["title"], reason_text))
+    for entry, explanation in zip(out, _explain_batch(user_id, explain_rows)):
+        entry["reason"] = explanation
     explain_ms = (time.perf_counter() - t0) * 1000
 
     t0 = time.perf_counter()
