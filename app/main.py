@@ -28,6 +28,15 @@ W = np.zeros((N_U, N_U), dtype=np.float32)
 for a, b, w in D.social_edges(DATA["social"], N_U):
     W[a, b] = W[b, a] = w
 
+# 推荐理由可核验所需的只读索引（全部从 data/ 与 R 现算，避免写死数字）
+ITEM_LIST = DATA["items"]
+ITEM_CATS = [it["category"] for it in ITEM_LIST]
+CATEGORY_INDEX = {}
+for _j, _cat in enumerate(ITEM_CATS):
+    CATEGORY_INDEX.setdefault(_cat, []).append(_j)
+NEIGHBORS = [np.where(W[_u] > 0)[0].tolist() for _u in range(N_U)]
+ITEM_CLICKS = [int(R[:, _j].sum()) for _j in range(N_I)]
+
 app = FastAPI(title="Campus Rec & Moderation")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
 ENGINE = {"rec": None, "llm": llm_client.LLMClient(), "cache": {}, "audit": [],
@@ -66,6 +75,37 @@ def publish(body: dict):
     return {"audit": res, "published": res["label"] == "normal"}
 
 
+def _verifiable_reason(user_idx, item_idx):
+    """现算一条推荐的可核验依据，返回 (reason_type, 理由文本, 事实字典, 来源)。"""
+    cat = ITEM_CATS[item_idx]
+    same_cat = int(sum(R[user_idx, k] for k in CATEGORY_INDEX[cat]))
+    social_clicks = int(sum(R[nb, item_idx] for nb in NEIGHBORS[user_idx]))
+    item_clicks = ITEM_CLICKS[item_idx]
+
+    if social_clicks > 0:
+        reason_type = "social"
+        reason_text = f"同班 {social_clicks} 人点击，同类别读过 {same_cat} 篇"
+    elif same_cat > 0:
+        reason_type = "content"
+        reason_text = f"同类别读过 {same_cat} 篇，全站 {item_clicks} 人点击"
+    else:
+        reason_type = "hot"
+        reason_text = f"全站 {item_clicks} 人点击，热门内容"
+
+    facts = {
+        "category": cat,
+        "same_category_read": same_cat,
+        "same_class_clickers": social_clicks,
+        "item_clicks": item_clicks,
+    }
+    sources = {
+        "same_category_read": "items.csv(category) + interactions.csv(user_id,item_id)",
+        "same_class_clickers": "social.csv(src,dst) + interactions.csv(user_id,item_id)",
+        "item_clicks": "interactions.csv(item_id)",
+    }
+    return reason_type, reason_text, facts, sources
+
+
 @app.get("/api/recommend")
 def recommend(user_id: str, k: int = 10):
     """给指定用户返回 Top-K 推荐, 并附可核验的理由。"""
@@ -94,11 +134,15 @@ def recommend(user_id: str, k: int = 10):
     t0 = time.perf_counter()
     out = []
     for j in cand:
+        j = int(j)
         it = items[f"i{j + 1:04d}"]
-        reason = f"与你关注方向相近的《{it['category']}》内容"
+        reason_type, reason_text, facts, sources = _verifiable_reason(i, j)
         out.append({"item_id": it["item_id"], "title": it["title"],
                     "category": it["category"], "score": round(float(S[i, j]), 4),
-                    "reason": ENGINE["llm"].explain(user_id, it["title"], reason)})
+                    "reason": ENGINE["llm"].explain(user_id, it["title"], reason_text),
+                    "reason_type": reason_type,
+                    "reason_facts": facts,
+                    "reason_sources": sources})
     explain_ms = (time.perf_counter() - t0) * 1000
 
     t0 = time.perf_counter()
