@@ -1,0 +1,184 @@
+{
+  "name": "perf/p95-after",
+  "tag": "",
+  "note": "12/26 推荐接口 P95 优化后测量：与 p95-before 对照",
+  "seed": 42,
+  "params": {
+    "variant": "after",
+    "endpoint": "/api/recommend",
+    "method": "GET urllib",
+    "base_url": "http://127.0.0.1:8000",
+    "user_id_template": "u00XX（u0001-u0320）",
+    "k": 10,
+    "n_measured": 200,
+    "n_warmup_discarded": 20,
+    "warmup_users": "u0001-u0020",
+    "measure_users": "u0021-u0220",
+    "cache_policy": "所有请求使用互不重叠用户 => 全部为 cache miss 完整四段路径",
+    "percentile_definition": "线性插值（与 numpy.percentile 默认一致），客户端耗时=urllib 请求往返",
+    "segments": {
+      "score": "ENGINE['rec'].score(R)",
+      "sort": "argsort + 已交互过滤 + Top-K + items 映射",
+      "explain": "循环构造推荐结果并调用 ENGINE['llm'].explain",
+      "audit": "写入 ENGINE['cache'] 与 ENGINE['perf_audit']"
+    }
+  },
+  "result": {
+    "p50_ms": 1.0982635001255403,
+    "p95_ms": 1.4702360501587464,
+    "p99_ms": 1.5661156101396043,
+    "client_total": {
+      "p50_ms": 1.0982635001255403,
+      "p95_ms": 1.4702360501587464,
+      "p99_ms": 1.5661156101396043,
+      "mean_ms": 1.1557395750151045,
+      "min_ms": 0.9935660000337521,
+      "max_ms": 2.445432000058645
+    },
+    "server_total": {
+      "p50_ms": 0.118,
+      "p95_ms": 0.16421500000000003,
+      "p99_ms": 0.21213999999999997,
+      "mean_ms": 0.122446,
+      "min_ms": 0.0921,
+      "max_ms": 0.2222
+    },
+    "segments_ms": {
+      "score": {
+        "p50_ms": 0.0,
+        "p95_ms": 0.0,
+        "p99_ms": 0.0,
+        "mean_ms": 0.0,
+        "min_ms": 0.0,
+        "max_ms": 0.0
+      },
+      "sort": {
+        "p50_ms": 0.0319,
+        "p95_ms": 0.05876500000000002,
+        "p99_ms": 0.07810399999999999,
+        "mean_ms": 0.0369475,
+        "min_ms": 0.0292,
+        "max_ms": 0.0852
+      },
+      "explain": {
+        "p50_ms": 0.0636,
+        "p95_ms": 0.0937,
+        "p99_ms": 0.15046299999999996,
+        "mean_ms": 0.0680625,
+        "min_ms": 0.0454,
+        "max_ms": 0.1755
+      },
+      "audit": {
+        "p50_ms": 0.0038,
+        "p95_ms": 0.005210000000000002,
+        "p99_ms": 0.013524999999999976,
+        "mean_ms": 0.004227,
+        "min_ms": 0.0034,
+        "max_ms": 0.0224
+      }
+    },
+    "slowest_segment_by_p95": "explain",
+    "slowest_segment_p95_ms": 0.0937,
+    "warmup": {
+      "n_requests": 20,
+      "discarded": true,
+      "warm_sec": 0.0013
+    },
+    "cache_hits": 0,
+    "cache_misses": 200,
+    "comparison_before_after": {
+      "before_file": "experiments/runs/perf/p95-before/20261220-205831.json",
+      "unit": "ms（预热行为启动 warm_sec 换算为 ms）",
+      "rows": [
+        {
+          "segment": "warmup",
+          "label": "预热",
+          "before_ms": 10.0,
+          "after_ms": 1.3,
+          "before_warm_sec": 0.01,
+          "after_warm_sec": 0.0013,
+          "change_pct": -86.99999999999999,
+          "reason": "启动一次性预热（ItemKNN.fit + S=score(R) 预计算）；均在毫秒级，数值很小且受启动计时波动影响，不计入请求 P95"
+        },
+        {
+          "segment": "score",
+          "label": "打分",
+          "metric": "score_p95_ms",
+          "before_ms": 0.490225,
+          "after_ms": 0.0,
+          "change_pct": -100.0,
+          "reason": "启动时预计算全量打分矩阵 S=rec.score(R) 常驻内存，请求内直接读 ENGINE['scores']，不再调用 score(R)，score_ms=0"
+        },
+        {
+          "segment": "sort",
+          "label": "排序",
+          "metric": "sort_p95_ms",
+          "before_ms": 0.050350000000000006,
+          "after_ms": 0.05876500000000002,
+          "change_pct": 16.713008937437955,
+          "reason": "排序仍需每请求调用 RC.rec_candidates（argsort + 已交互过滤 + Top-K），12/25 未预计算候选列表；微升属计时波动"
+        },
+        {
+          "segment": "explain",
+          "label": "解释",
+          "metric": "explain_p95_ms",
+          "before_ms": 0.08538000000000003,
+          "after_ms": 0.0937,
+          "change_pct": 9.744670883110773,
+          "reason": "改为一次批量 LLM 调用（10 条/请求 → 1 次/请求），失败整批降级模板；本地 mock 不支持批 JSON 输出而整批走模板，且新增可核验理由字段构造，耗时略升"
+        },
+        {
+          "segment": "audit",
+          "label": "审计",
+          "metric": "audit_p95_ms",
+          "before_ms": 0.0015050000000000011,
+          "after_ms": 0.005210000000000002,
+          "change_pct": 246.17940199335538,
+          "reason": "缓存改为 OrderedDict + 版本键 + LRU 上限 500（move_to_end / popitem），并写入 perf 审计记录；绝对耗时仍 <0.01 ms，微升来自 LRU 维护"
+        }
+      ],
+      "overall": {
+        "client": {
+          "p50_before_ms": 1.6261930000212033,
+          "p50_after_ms": 1.0982635001255403,
+          "p50_change_pct": -32.46413555394591,
+          "p95_before_ms": 2.228273849985385,
+          "p95_after_ms": 1.4702360501587464,
+          "p95_change_pct": -34.019059184830915,
+          "p95_drop_pct": 34.019059184830915,
+          "p99_before_ms": 2.80746228997259,
+          "p99_after_ms": 1.5661156101396043,
+          "p99_change_pct": -44.21596985529253
+        },
+        "server": {
+          "p50_before_ms": 0.39825,
+          "p50_after_ms": 0.118,
+          "p50_change_pct": -70.37037037037037,
+          "p95_before_ms": 0.5887050000000001,
+          "p95_after_ms": 0.16421500000000003,
+          "p95_change_pct": -72.1057235797216,
+          "p95_drop_pct": 72.1057235797216,
+          "p99_before_ms": 0.6413409999999999,
+          "p99_after_ms": 0.21213999999999997,
+          "p99_change_pct": -66.92243283994006
+        }
+      },
+      "p95_acceptance": {
+        "threshold_drop_pct": 50.0,
+        "server_total_p95_drop_pct": 72.1057235797216,
+        "server_total_p95_meets_50pct": true,
+        "client_total_p95_drop_pct": 34.019059184830915,
+        "client_total_p95_meets_50pct": false,
+        "note": "五段分解对应服务端四段计时合计；脚本顶层 p95_ms 是客户端 urllib 端到端往返，含本机 HTTP 连接/序列化固定开销，两者分别列示"
+      }
+    }
+  },
+  "sec": 0.316,
+  "git": "26264b0",
+  "time": "2026-12-26T00:20:58",
+  "env": {
+    "python": "3.12.11",
+    "platform": "Linux-6.6.95.bck.4-rc6-amd64-x86_64-with-glibc2.35",
+    "numpy": "2.5.5"
+  }
+}
