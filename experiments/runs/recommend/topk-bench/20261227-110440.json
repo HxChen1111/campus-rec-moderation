@@ -1,0 +1,25 @@
+{
+  "name": "recommend/topk-bench",
+  "tag": "",
+  "note": "argsort vs argpartition 逐位等价 + 耗时对比; popularity 行并列分数最多, 是 tie 的极限测试",
+  "seed": 42,
+  "params": {
+    "k": 10,
+    "repeat": 1000,
+    "matrix": "320x60",
+    "seed": 42
+  },
+  "result": {
+    "k": 10,
+    "repeat": 1000,
+    "n_users": 320,
+    "equivalence": {
+      "popularity": {
+        "same_users": 63,
+        "n_users": 320,
+        "identical": false,
+        "examples": [
+          {
+            "user": 11,
+            "argsort": [
+              

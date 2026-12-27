@@ -279,6 +279,20 @@ def main():
     a.check("abuse 类 F1（最弱类）", 0.7089, r["per_class"]["abuse"]["f1"], src)
     a.check("privacy 被误判为 abuse 的条数", 6, r["confusion"][3][2], src)
 
+    # ── 11. Top-K 排序实现对比（A 线 12/26）──────────────────────
+    section("十一、Top-K 排序实现对比（12/26）")
+    d, src = latest("recommend/topk-bench/*.json")
+    r = d["result"]
+    a.check("popularity 唯一分数占比（并列极多）", 0.0018, r["tie_info"]["popularity"]["unique_score_ratio"], src)
+    a.check("argpartition 与 argsort 一致用户数（popularity）", 63, r["equivalence"]["popularity"]["argpartition"]["same_users"], src)
+    a.check("argpartition 与 argsort 一致用户数（socialmf）", 320, r["equivalence"]["socialmf"]["argpartition"]["same_users"], src)
+    a.check("popularity P@10（argsort）", 0.1406, r["p_at_10"]["popularity"]["argsort"], src)
+    a.check("popularity P@10（argpartition，会改数字）", 0.1419, r["p_at_10"]["popularity"]["argpartition"], src)
+    a.check("socialmf P@10 三实现相同", True,
+            len(set(r["p_at_10"]["socialmf"].values())) == 1, src)
+    a.check("argpartition 全部等价", False, r["conclusion"]["argpartition_identical_all"], src)
+    a.check("argpartition 无加速收益（<=1.10x）", True, r["conclusion"]["argpartition_no_speed_gain"], src)
+
     # ── 汇总 ───────────────────────────────────────────────────
     total = a.ok + len(a.bad)
     print(f"\n{'='*64}")
