@@ -1,0 +1,111 @@
+{
+  "name": "llm/eval-recheck",
+  "tag": "",
+  "note": "A 线独立重算大模型 200 条评测, 并量化『回溯率=非 normal 条数』与证据标签相关性",
+  "seed": 42,
+  "params": {
+    "n": 200,
+    "slice": "data/texts.csv 前 200 条（与 ml/train.py --llm 同口径）",
+    "backend": "mock",
+    "model": "rule-based-mock",
+    "label_kw": {
+      "ad": "微信|代写|刷单|返利|代理",
+      "abuse": "脑子|笑死|丢人|滚",
+      "privacy": "身份证|手机号|住址|钥匙"
+    }
+  },
+  "result": {
+    "n": 200,
+    "acc": 0.825,
+    "macro_f1": 0.8091,
+    "per_class": {
+      "normal": {
+        "precision": 0.8269,
+        "recall": 0.9247,
+        "f1": 0.8731,
+        "support": 93
+      },
+      "ad": {
+        "precision": 0.9143,
+        "recall": 0.7273,
+        "f1": 0.8101,
+        "support": 44
+      },
+      "abuse": {
+        "precision": 0.6667,
+        "recall": 0.7568,
+        "f1": 0.7089,
+        "support": 37
+      },
+      "privacy": {
+        "precision": 1.0,
+        "recall": 0.7308,
+        "f1": 0.8444,
+        "support": 26
+      }
+    },
+    "confusion": [
+      [
+        86,
+        2,
+        5,
+        0
+      ],
+      [
+        9,
+        32,
+        3,
+        0
+      ],
+      [
+        9,
+        0,
+        28,
+        0
+      ],
+      [
+        0,
+        1,
+        6,
+        19
+      ]
+    ],
+    "confusion_labels": [
+      "normal",
+      "ad",
+      "abuse",
+      "privacy"
+    ],
+    "pred_label_hist": {
+      "normal": 104,
+      "ad": 35,
+      "abuse": 42,
+      "privacy": 19
+    },
+    "degraded": 0,
+    "evidence_in_text": "96/200",
+    "span_aligned": "200/200",
+    "non_normal_count": 96,
+    "evidence_equals_non_normal": true,
+    "model_raw_evidence_overwritten": 96,
+    "model_raw_evidence_kept": 0,
+    "label_relevant_evidence": "76/96",
+    "evidence_anchored_on_hit": "32/96",
+    "hit_texts_total": 46,
+    "evidence_len_mean": 14.06,
+    "checks_vs_reports": {
+      "acc_matches_reports": true,
+      "macro_f1_matches_reports": true,
+      "evidence_matches_reports": true
+    },
+    "verdict": "200 条数据的 Accuracy/Macro-F1/回溯条数可逐位复现; 但『证据回溯 96/200』恒等于非 normal 预测条数, 且证据由 extract_evidence 按标签关键词规则抽取、模型自己给的 evidence 被覆盖, 因此该指标不能作为大模型的证据能力证据。"
+  },
+  "sec": null,
+  "git": "9b2b23a",
+  "time": "2026-12-27T11:11:41",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}

@@ -178,10 +178,13 @@ class LLMClient:
             self.model = model or os.getenv("LLM_MODEL") or default_model
         self.api_key = api_key or os.getenv("LLM_API_KEY", "EMPTY")
         self.calls = 0
+        # 后端不可用时的静默降级标记: 供响应体如实上报, 避免"假装用了真模型"
+        self.last_backend_fallback = None
 
     # ---------- 低层 ----------
     def chat(self, messages, temperature=0.2, max_tokens=512):
         self.calls += 1
+        self.last_backend_fallback = None
         if self.backend == "mock":
             return self._mock(messages)
         payload = {"model": self.model, "messages": messages,
@@ -190,7 +193,9 @@ class LLMClient:
             data = _post_json(f"{self.base_url}/chat/completions", payload, self.api_key)
             return data["choices"][0]["message"]["content"]
         except (urllib.error.URLError, TimeoutError, KeyError, ValueError):
-            # 线上模型不可用时自动降级, 保证课堂演示不中断
+            # 线上模型不可用时自动降级, 保证课堂演示不中断;
+            # 但必须留下标记, 让调用方把这一次如实标成 degraded（不静默冒充真模型）
+            self.last_backend_fallback = f"后端不可用({self.backend} {self.base_url}), 已改用规则替身"
             return self._mock(messages)
 
     def _mock(self, messages):
@@ -228,7 +233,8 @@ class LLMClient:
             return {"label": "unknown", "confidence": 0.0, "evidence": "",
                     "evidence_span": [0, 0],
                     "degraded": True,
-                    "fallback_reason": "三级解析与 1 次重试均失败"}
+                    "fallback_reason": self.last_backend_fallback
+                    or "三级解析与 1 次重试均失败"}
         label = str(obj["label"])
         obj["label"] = label
         obj.setdefault("confidence", 0.0)
@@ -242,6 +248,9 @@ class LLMClient:
         obj["evidence_span"] = span
         obj["degraded"] = False
         obj["fallback_reason"] = None
+        if self.last_backend_fallback:
+            obj["degraded"] = True
+            obj["fallback_reason"] = self.last_backend_fallback
         return obj
 
     def explain(self, user_id, item_title, reason):

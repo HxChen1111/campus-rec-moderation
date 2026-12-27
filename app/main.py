@@ -104,7 +104,7 @@ def _verifiable_reason(user_idx, item_idx):
 
     if social_clicks > 0:
         reason_type = "social"
-        reason_text = f"同班 {social_clicks} 人点击，同类别读过 {same_cat} 篇"
+        reason_text = f"社交邻居 {social_clicks} 人点击，同类别读过 {same_cat} 篇"
     elif same_cat > 0:
         reason_type = "content"
         reason_text = f"同类别读过 {same_cat} 篇，全站 {item_clicks} 人点击"

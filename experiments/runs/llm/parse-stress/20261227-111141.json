@@ -1,0 +1,102 @@
+{
+  "name": "llm/parse-stress",
+  "tag": "",
+  "note": "12/18 BUG-06 三级解析与显式降级压测（before=旧首尾切片，after=三级解析+重试1次）",
+  "seed": 42,
+  "params": {
+    "n_cases": 50,
+    "categories": [
+      "markdown",
+      "chatter",
+      "missing_brace",
+      "truncated",
+      "empty",
+      "chinese_quotes"
+    ],
+    "retry_per_case": 1,
+    "sample_text": "代写论文加微信联系，仅用于解析压测的占位原文。"
+  },
+  "result": {
+    "n_cases": 50,
+    "categories": {
+      "chatter": 16,
+      "chinese_quotes": 4,
+      "empty": 3,
+      "markdown": 18,
+      "missing_brace": 5,
+      "truncated": 4
+    },
+    "old_slice": {
+      "success": 17,
+      "rate": 0.34
+    },
+    "strict_json": {
+      "success": 0,
+      "rate": 0.0
+    },
+    "three_level_direct": {
+      "success": 34,
+      "rate": 0.68
+    },
+    "moderate_with_retry": {
+      "success": 37,
+      "rate": 0.74,
+      "direct": 34,
+      "retry_recovered": 3,
+      "degraded": 13
+    },
+    "per_category": {
+      "chatter": {
+        "n": 16,
+        "old_slice_success": 8,
+        "three_level_direct": 16,
+        "retry_recovered": 0,
+        "degraded": 0
+      },
+      "chinese_quotes": {
+        "n": 4,
+        "old_slice_success": 0,
+        "three_level_direct": 0,
+        "retry_recovered": 1,
+        "degraded": 3
+      },
+      "empty": {
+        "n": 3,
+        "old_slice_success": 0,
+        "three_level_direct": 0,
+        "retry_recovered": 0,
+        "degraded": 3
+      },
+      "markdown": {
+        "n": 18,
+        "old_slice_success": 9,
+        "three_level_direct": 18,
+        "retry_recovered": 0,
+        "degraded": 0
+      },
+      "missing_brace": {
+        "n": 5,
+        "old_slice_success": 0,
+        "three_level_direct": 0,
+        "retry_recovered": 2,
+        "degraded": 3
+      },
+      "truncated": {
+        "n": 4,
+        "old_slice_success": 0,
+        "three_level_direct": 0,
+        "retry_recovered": 0,
+        "degraded": 4
+      }
+    },
+    "conclusion": "三级解析把成功率从 34% 提到 68%，重试 1 次后 74%，降级 13 次"
+  },
+  "sec": 0.001,
+  "git": "9b2b23a",
+  "time": "2026-12-27T11:11:41",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}
