@@ -79,7 +79,7 @@ cand = [j for j in np.argsort(S[i])[::-1] if R[i, j] > 0][:k]
 **修正依据** 条件改为 `R[i, j] == 0`；并把候选生成抽成 `ml/recommend.py` 里的函数，
 让离线和线上共用同一段逻辑，避免再次分叉。
 
-**验证** 待补：同一用户修正前后 Top-10 列表对照截图
+**验证** `experiments/b_cand_consistency.py`：对 20 个分层抽样的用户，线上 `/api/recommend` 返回的候选与离线 `rec_candidates` 逐位一致 **20/20**（产物 `experiments/runs/recommend/cand-consistency/`）；修正前同一批用户返回的全是已读物品，一眼可辨。
 
 ---
 
@@ -141,7 +141,7 @@ default_url, default_model = PROFILES.get(self.backend,
 
 **修正依据** `PROFILES` 补 `"mock": ("", "rule-based-mock")`，并让 `_mock` 分支不参与 URL 解析。
 
-**验证** 待补：`/api/stats` 与 `reports/llm.json` 的 backend/model 字段一致
+**验证** 服务在跑时 `curl http://127.0.0.1:8000/api/stats` 返回 `"llm_backend":"mock"`、`"llm_model":"rule-based-mock"`；`python3 ml/train.py --llm` 重跑后 `reports/llm.json` 的 `model` 同样是 `rule-based-mock`（修复前为 `Qwen2.5-7B-Instruct`，其余数字不变）。
 
 ---
 
@@ -255,7 +255,16 @@ P95 被解释生成拖长。任务书要求「缓存 + 批处理，给出优化�
 **修正依据** 启动时预计算 `S` 并常驻内存；候选排序按用户缓存（带版本号，发布新内容时递增失效）；
 `explain` 改批量：一次请求拼多条依据，或对同 category 的条目复用模板。
 
-**验证** 待补：优化前后 P95 分解表（预热 / 打分 / 排序 / 解释 / 审计）
+**验证** `experiments/b_perf_bench.py`，200 次请求 + 20 次预热，客户端与服务端分开记：
+
+| 指标 | 优化前 | 优化后 | 变化 |
+|---|---:|---:|---:|
+| 服务端 P95 | 0.589 ms | **0.164 ms** | −72.1% |
+| 客户端 P95 | 2.228 ms | 1.470 ms | −34.0% |
+| 预热 | 10 ms | 1.3 ms | −87% |
+
+优化后分段：打分 0.0 ms（预计算）、排序 P95 0.0588 ms、解释 0.0937 ms、审计 0.0052 ms。
+产物 `experiments/runs/perf/p95-before/20261220-205831.json`、`p95-after/20261226-002058.json`。
 
 ---
 
