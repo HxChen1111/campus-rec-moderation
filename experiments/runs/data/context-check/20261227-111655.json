@@ -1,0 +1,109 @@
+{
+  "result": {
+    "params": {
+      "seed": 42,
+      "permutations": 1000,
+      "hour_bins": "0-5 / 6-11 / 12-17 / 18-23",
+      "weak_threshold": 0.1,
+      "alpha": 0.05
+    },
+    "n": 5290,
+    "table": {
+      "hour(24档)": {
+        "is_noise": {
+          "cramers_v": 0.0683,
+          "perm_p": 0.3726
+        },
+        "item_category": {
+          "cramers_v": 0.0694,
+          "perm_p": 0.2088
+        },
+        "user_dept": {
+          "cramers_v": 0.067,
+          "perm_p": 0.4426
+        },
+        "eta2_dwell_sec": 0.00557
+      },
+      "slot(4档)": {
+        "is_noise": {
+          "cramers_v": 0.0196,
+          "perm_p": 0.5794
+        },
+        "item_category": {
+          "cramers_v": 0.0266,
+          "perm_p": 0.5425
+        },
+        "user_dept": {
+          "cramers_v": 0.0172,
+          "perm_p": 0.8731
+        },
+        "eta2_dwell_sec": 0.00196
+      },
+      "device": {
+        "is_noise": {
+          "cramers_v": 0.0122,
+          "perm_p": 0.6933
+        },
+        "item_category": {
+          "cramers_v": 0.0413,
+          "perm_p": 0.027
+        },
+        "user_dept": {
+          "cramers_v": 0.1535,
+          "perm_p": 0.001
+        },
+        "eta2_dwell_sec": 0.00092
+      },
+      "is_weekend": {
+        "is_noise": {
+          "cramers_v": 0.019,
+          "perm_p": 0.1628
+        },
+        "item_category": {
+          "cramers_v": 0.0239,
+          "perm_p": 0.5594
+        },
+        "user_dept": {
+          "cramers_v": 0.0226,
+          "perm_p": 0.4685
+        },
+        "eta2_dwell_sec": 4e-05
+      }
+    },
+    "verdict": {
+      "hour(24档) -> is_noise": "不显著",
+      "hour(24档) -> item_category": "不显著",
+      "hour(24档) -> user_dept": "不显著",
+      "slot(4档) -> is_noise": "不显著",
+      "slot(4档) -> item_category": "不显著",
+      "slot(4档) -> user_dept": "不显著",
+      "device -> is_noise": "不显著",
+      "device -> item_category": "显著但极弱",
+      "device -> user_dept": "有信号",
+      "is_weekend -> is_noise": "不显著",
+      "is_weekend -> item_category": "不显著",
+      "is_weekend -> user_dept": "不显著"
+    },
+    "cat_counts": {
+      "二手交易": 1189,
+      "失物招领": 1215,
+      "社团活动": 820,
+      "讲座信息": 1216,
+      "课程资料": 850
+    },
+    "noise_rate_by_device": {
+      "android": 0.054,
+      "ios": 0.0495,
+      "web": 0.0474
+    },
+    "noise_rate_overall": 0.0499,
+    "conclusion": [
+      "一、误点不可由情境预测：is_noise 与 slot 的 V=0.0196（置换 p=0.5794），与 device 的 V=0.0122（p=0.6933），与 is_weekend 的 V=0.019（p=0.1628）——全部不显著。三设备误点率 {'android': 0.054, 'ios': 0.0495, 'web': 0.0474} 与总体 0.0499 几乎相同，说明 4.99% 的噪声是随机标注噪声，不存在'某个时段/设备误点更多'的规律，去噪没有抓手。",
+      "二、内容偏好与情境基本无关：item_category 与 slot 的 V=0.0266（p=0.5425），与 is_weekend 的 V=0.0239（p=0.5594）均不显著；device 的 V=0.0413（p=0.027）虽显著但量级极小。",
+      "三、唯一显著的关联是 device ↔ user_dept：V=0.1535（p=0.001）。但这是'设备按学院配发'的用户属性影子，不是情境行为信号；而院系与内容类别的 ARI 本就≈0（见 3.4），所以这条关联也传不到偏好上。",
+      "四、情境对停留时长的解释力 η²：hour=0.00557、device=0.00092、is_weekend=4e-05，即使拿来预测停留时长也没有可用信息。",
+      "结论：D4 不进模型、不进推荐，理由是数据本身没有可用的条件信息（不是没时间做）：误点是随机标注噪声，去噪无抓手；内容偏好与时段/设备无关，接进特征只会增加 4-5 个维度与过拟合面。报告第 2 章如实写明这一点，并把本脚本作为依据。"
+    ]
+  },
+  "sec": 4.79
+}
