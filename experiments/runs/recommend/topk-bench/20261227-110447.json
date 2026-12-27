@@ -1,0 +1,211 @@
+{
+  "name": "recommend/topk-bench",
+  "tag": "",
+  "note": "argsort vs argpartition 逐位等价 + 耗时对比; popularity 行并列分数最多, 是 tie 的极限测试",
+  "seed": 42,
+  "params": {
+    "k": 10,
+    "repeat": 1000,
+    "matrix": "320x60",
+    "seed": 42
+  },
+  "result": {
+    "k": 10,
+    "repeat": 1000,
+    "n_users": 320,
+    "equivalence": {
+      "popularity": {
+        "same_users": 63,
+        "n_users": 320,
+        "identical": false,
+        "examples": [
+          {
+            "user": 11,
+            "argsort": [
+              34,
+              9,
+              24,
+              4,
+              44,
+              29,
+              16,
+              26,
+              10,
+              45
+            ],
+            "argpartition": [
+              34,
+              9,
+              24,
+              4,
+              44,
+              29,
+              16,
+              26,
+              10,
+              6
+            ]
+          },
+          {
+            "user": 14,
+            "argsort": [
+              39,
+              19,
+              9,
+              4,
+              29,
+              51,
+              20,
+              50,
+              46,
+              56
+            ],
+            "argpartition": [
+              39,
+              19,
+              9,
+              4,
+              29,
+              20,
+              51,
+              50,
+              46,
+              56
+            ]
+          },
+          {
+            "user": 15,
+            "argsort": [
+              14,
+              34,
+              59,
+              49,
+              4,
+              25,
+              40,
+              51,
+              20,
+              50
+            ],
+            "argpartition": [
+              14,
+              34,
+              59,
+              49,
+              4,
+              25,
+              40,
+              20,
+              51,
+              50
+            ]
+          }
+        ]
+      },
+      "itemknn": {
+        "same_users": 319,
+        "n_users": 320,
+        "identical": false,
+        "examples": [
+          {
+            "user": 319,
+            "argsort": [
+              59,
+              58,
+              27,
+              26,
+              25,
+              24,
+              23,
+              22,
+              21,
+              20
+            ],
+            "argpartition": [
+              39,
+              37,
+              43,
+              42,
+              41,
+              40,
+              45,
+              38,
+              33,
+              35
+            ]
+          }
+        ]
+      },
+      "socialmf": {
+        "same_users": 320,
+        "n_users": 320,
+        "identical": true,
+        "examples": []
+      }
+    },
+    "timing": {
+      "popularity": {
+        "per_call_us": {
+          "argsort": 5.16,
+          "argpartition": 5.16,
+          "speedup": 1.0
+        },
+        "all_users_ms": {
+          "argsort": 1.743,
+          "argpartition": 1.894,
+          "speedup": 0.92
+        }
+      },
+      "itemknn": {
+        "per_call_us": {
+          "argsort": 5.2,
+          "argpartition": 5.36,
+          "speedup": 0.97
+        },
+        "all_users_ms": {
+          "argsort": 1.835,
+          "argpartition": 1.851,
+          "speedup": 0.99
+        }
+      },
+      "socialmf": {
+        "per_call_us": {
+          "argsort": 5.06,
+          "argpartition": 5.17,
+          "speedup": 0.98
+        },
+        "all_users_ms": {
+          "argsort": 1.87,
+          "argpartition": 1.805,
+          "speedup": 1.04
+        }
+      }
+    },
+    "tie_info": {
+      "popularity": {
+        "unique_score_ratio": 0.0018,
+        "score_min": 61.0,
+        "score_max": 121.0
+      },
+      "itemknn": {
+        "unique_score_ratio": 0.737,
+        "score_min": 0.0,
+        "score_max": 28.3208
+      },
+      "socialmf": {
+        "unique_score_ratio": 1.0,
+        "score_min": 0.394,
+        "score_max": 0.9762
+      }
+    },
+    "identical_all": false
+  },
+  "sec": null,
+  "git": "71a0d9c",
+  "time": "2026-12-27T11:04:47",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}

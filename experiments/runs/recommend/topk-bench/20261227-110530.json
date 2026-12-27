@@ -1,0 +1,191 @@
+{
+  "name": "recommend/topk-bench",
+  "tag": "",
+  "note": "argsort/argpartition/lexsort 三者等价性 + 耗时 + 对 P@10 的实际影响; 结论为不采用 argpartition",
+  "seed": 42,
+  "params": {
+    "k": 16,
+    "repeat": 1000,
+    "matrix": "320x60",
+    "split_ratio": 0.2,
+    "split_seed": 42,
+    "ratio": 0.2,
+    "model_seed": 42,
+    "epochs": 40,
+    "topk": 30,
+    "lam": 0.05,
+    "alpha": 0.6
+  },
+  "result": {
+    "k": 10,
+    "repeat": 1000,
+    "n_users": 320,
+    "matrix": "320x60",
+    "split": {
+      "ratio": 0.2,
+      "seed": 42
+    },
+    "equivalence": {
+      "popularity": {
+        "argsort": {
+          "same_users": 320,
+          "n_users": 320,
+          "identical": true
+        },
+        "argpartition": {
+          "same_users": 63,
+          "n_users": 320,
+          "identical": false
+        },
+        "lexsort": {
+          "same_users": 80,
+          "n_users": 320,
+          "identical": false
+        }
+      },
+      "itemknn": {
+        "argsort": {
+          "same_users": 320,
+          "n_users": 320,
+          "identical": true
+        },
+        "argpartition": {
+          "same_users": 319,
+          "n_users": 320,
+          "identical": false
+        },
+        "lexsort": {
+          "same_users": 319,
+          "n_users": 320,
+          "identical": false
+        }
+      },
+      "socialmf": {
+        "argsort": {
+          "same_users": 320,
+          "n_users": 320,
+          "identical": true
+        },
+        "argpartition": {
+          "same_users": 320,
+          "n_users": 320,
+          "identical": true
+        },
+        "lexsort": {
+          "same_users": 320,
+          "n_users": 320,
+          "identical": true
+        }
+      }
+    },
+    "timing": {
+      "popularity": {
+        "argsort": {
+          "per_call_us": 5.42,
+          "all_users_ms": 1.806,
+          "speedup_vs_argsort": 1.0,
+          "speedup_all_users": 1.0
+        },
+        "argpartition": {
+          "per_call_us": 5.19,
+          "all_users_ms": 1.812,
+          "speedup_vs_argsort": 1.044,
+          "speedup_all_users": 0.997
+        },
+        "lexsort": {
+          "per_call_us": 16.0,
+          "all_users_ms": 5.648,
+          "speedup_vs_argsort": 0.339,
+          "speedup_all_users": 0.32
+        }
+      },
+      "itemknn": {
+        "argsort": {
+          "per_call_us": 5.3,
+          "all_users_ms": 1.924,
+          "speedup_vs_argsort": 1.0,
+          "speedup_all_users": 1.0
+        },
+        "argpartition": {
+          "per_call_us": 5.35,
+          "all_users_ms": 1.801,
+          "speedup_vs_argsort": 0.991,
+          "speedup_all_users": 1.068
+        },
+        "lexsort": {
+          "per_call_us": 16.3,
+          "all_users_ms": 5.679,
+          "speedup_vs_argsort": 0.325,
+          "speedup_all_users": 0.339
+        }
+      },
+      "socialmf": {
+        "argsort": {
+          "per_call_us": 5.09,
+          "all_users_ms": 1.963,
+          "speedup_vs_argsort": 1.0,
+          "speedup_all_users": 1.0
+        },
+        "argpartition": {
+          "per_call_us": 5.16,
+          "all_users_ms": 1.865,
+          "speedup_vs_argsort": 0.986,
+          "speedup_all_users": 1.053
+        },
+        "lexsort": {
+          "per_call_us": 16.45,
+          "all_users_ms": 5.675,
+          "speedup_vs_argsort": 0.309,
+          "speedup_all_users": 0.346
+        }
+      }
+    },
+    "tie_info": {
+      "popularity": {
+        "unique_score_ratio": 0.0018,
+        "score_min": 61.0,
+        "score_max": 121.0
+      },
+      "itemknn": {
+        "unique_score_ratio": 0.737,
+        "score_min": 0.0,
+        "score_max": 28.3208
+      },
+      "socialmf": {
+        "unique_score_ratio": 1.0,
+        "score_min": 0.394,
+        "score_max": 0.9762
+      }
+    },
+    "p_at_10": {
+      "popularity": {
+        "argsort": 0.1406,
+        "argpartition": 0.1419,
+        "lexsort": 0.1412
+      },
+      "itemknn": {
+        "argsort": 0.185,
+        "argpartition": 0.185,
+        "lexsort": 0.185
+      },
+      "socialmf": {
+        "argsort": 0.2294,
+        "argpartition": 0.2294,
+        "lexsort": 0.2294
+      }
+    },
+    "conclusion": {
+      "argpartition_identical_all": false,
+      "argpartition_no_speed_gain": true,
+      "reason_not_adopted": "矩阵只有 60 列, 一次 argsort 约 5 us 已是常数级开销; argpartition 的自建副本与掩码成本把收益吃掉, 全量扫描 0.92–1.04x, 没有加速。且并列分数下 argpartition 与 argsort 的候选不同(popularity 仅 63/320 一致),换实现会改变线上候选集而离线指标仍走 rec_candidates, 形成两套口径。结论: 不上线, 公共模块保持冻结。"
+    }
+  },
+  "sec": null,
+  "git": "71a0d9c",
+  "time": "2026-12-27T11:05:30",
+  "env": {
+    "python": "3.14.7",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "numpy": "2.5.5"
+  }
+}
