@@ -85,14 +85,19 @@ def publish(body: dict):
     text = (body.get("text") or "").strip()
     if len(text) < 4:
         raise HTTPException(400, "text too short")
+    t_audit = time.perf_counter()
     res = ENGINE["llm"].moderate(text)
-    ENGINE["audit"].append({"text": text, **res})
+    # 接口约定 2.1: audit 对象带 latency_ms / backend / model, 便于前端标注"这条是谁判的、花了多久"
+    rec = {"text": text, **res,
+           "latency_ms": round((time.perf_counter() - t_audit) * 1000, 2),
+           "backend": ENGINE["llm"].backend, "model": ENGINE["llm"].model}
+    ENGINE["audit"].append(rec)
     published = res["label"] == "normal"
     if published:
         # 新内容入池后整体失效旧缓存（版本号同时变化，旧版本键不会再命中）
         ENGINE["cache_version"] += 1
         ENGINE["cache"].clear()
-    return {"audit": res, "published": published}
+    return {"audit": rec, "published": published}
 
 
 def _verifiable_reason(user_idx, item_idx):
