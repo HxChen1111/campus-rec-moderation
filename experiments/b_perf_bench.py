@@ -32,7 +32,7 @@ SEGMENT_REASONS = {
     "score": "启动时预计算全量打分矩阵 S=rec.score(R) 常驻内存，请求内直接读 "
              "ENGINE['scores']，不再调用 score(R)，score_ms=0",
     "sort": "排序仍需每请求调用 RC.rec_candidates（argsort + 已交互过滤 + Top-K），"
-            "12/25 未预计算候选列表；微升属计时波动",
+            "未预计算候选列表；微升属计时波动",
     "explain": "改为一次批量 LLM 调用（10 条/请求 → 1 次/请求），失败整批降级模板；"
                "本地 mock 不支持批 JSON 输出而整批走模板，且新增可核验理由字段构造，耗时略升",
     "audit": "缓存改为 OrderedDict + 版本键 + LRU 上限 500（move_to_end / popitem），"
@@ -351,10 +351,10 @@ def main():
         comparison = build_comparison(before_payload, result, before_path)
         result["comparison_before_after"] = comparison
     note = (
-        "12/20 推荐接口 P95 基线（优化前）：200 次请求、前 20 次预热丢弃，"
-        "记录客户端 P50/P95/P99 与服务端四段耗时，供 12/26 优化后对照"
+        "推荐接口 P95 基线（优化前）：200 次请求、前 20 次预热丢弃，"
+        "记录客户端 P50/P95/P99 与服务端四段耗时，供优化后对照"
         if args.tag == "before" else
-        "12/26 推荐接口 P95 优化后测量：与 p95-before 对照"
+        "推荐接口 P95 优化后测量：与 p95-before 对照"
     )
     out_path = record(
         f"perf/p95-{args.tag}",

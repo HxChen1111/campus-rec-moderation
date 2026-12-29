@@ -1,4 +1,4 @@
-"""D2 文本审计 + 双标一致性（B 线 12/17）。
+"""D2 文本审计和双标一致性。
 
 只读 data/texts.csv，不改任何原始数据。结果落盘到：
   experiments/runs/data/audit-texts/<时间戳>.json
