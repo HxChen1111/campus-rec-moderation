@@ -1,6 +1,6 @@
-"""A 线 12/25: 大模型 200 条评测复核(独立重算, 不 import 任何既有评测函数)。
+"""大模型 200 条评测的独立复核，不 import 任何既有的评测函数。
 
-要回答三个问题:
+看三件事:
   1. reports/llm.json 的 Accuracy 0.825 / Macro-F1 0.8091 / 证据回溯 96/200 能不能独立复现?
   2. 「证据片段可在原文中回溯 96/200」到底测到了什么? —— 本脚本证明它恒等于「非 normal 预测条数」,
      而且证据片段是规则抽的, 模型自己给的 evidence 被 100% 覆盖, 所以这个指标不能归因给大模型。
@@ -150,7 +150,7 @@ def main():
                    "backend": cli.backend, "model": cli.model,
                    "label_kw": LABEL_KW},
            result=result, seed=42,
-           note="A 线独立重算大模型 200 条评测, 并量化『回溯率=非 normal 条数』与证据标签相关性")
+           note="独立重算大模型 200 条评测, 并量化『回溯率=非 normal 条数』与证据标签相关性")
 
     print(f"n={N}  acc={acc}  macro_f1={macro_f1}  非 normal={non_normal}")
     print(f"证据回溯 {result['evidence_in_text']}   span 对齐 {result['span_aligned']}   "

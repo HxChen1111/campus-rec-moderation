@@ -1,10 +1,10 @@
-"""A 线 12/22: 把文档里写过的数字逐条回查 runs/，一条对不上就退出码 1。
+"""把文档里写过的数字逐条回查 experiments/runs/，一条对不上就退出码 1。
 
-任务书第四节硬约束：「报告中每个实验数字必须能在仓库中找到对应脚本、随机种子与输出文件」。
-这份脚本就是那条约束的执行器——它不训练、不产生新结论，只做「文档 ←→ 产物」的对账。
+任务书要求报告里每个实验数字都能在仓库中找到对应的脚本、随机种子和输出文件，
+这个脚本就是用来兑现这条要求的：它不训练、也不产生新结论，只做文档和产物之间的对账。
 
-覆盖 12/16 – 12/21 的全部产出：数据审计、特征与切分、LR 网格、随机搜索、K-Means、
-基线复现、推荐、大模型解析与证据回溯。
+覆盖数据审计、特征与切分、逻辑回归网格、随机搜索、K-Means、基线复现、推荐、
+大模型解析与证据回溯这些实验。
 
 用法:
     python experiments/a_audit_numbers.py          # 全量对账
@@ -75,8 +75,8 @@ def main():
     verbose = "-v" in sys.argv
     a = Audit(verbose)
 
-    # ── 1. 数据事实（B 线，无随机性）────────────────────────────
-    section("一、数据审计与标注一致性（12/16）")
+    # ── 1. 数据事实（无随机性）────────────────────────────
+    section("一、数据审计与标注一致性")
     d, src = latest("data/audit-texts/*.json")
     r = d["result"]
     dup = r["duplicate_stats"]
@@ -99,8 +99,8 @@ def main():
     a.check("期望一致率 pe", 0.2497, r["pe"], src)
     a.check("Cohen kappa", -0.3327, r["kappa"], src)
 
-    # ── 2. 特征与切分（A 线 12/16，32 组）──────────────────────
-    section("二、特征与切分（12/16，4 特征 × 2 切分 × 4 模型 × 3 种子）")
+    # ── 2. 特征与切分──────────────────────
+    section("二、特征与切分")
     d, src = latest("feature-split/char-group/*.json")
     s = d["result"]["summary"]
     a.check("分组切分 nb Macro-F1", 0.8836, s["nb"]["f1_mean"], src)
@@ -113,8 +113,8 @@ def main():
     s = d["result"]["summary"]
     a.check("二元特征 nb（负收益）", 0.8005, s["nb"]["f1_mean"], src)
 
-    # ── 3. LR 网格（A 线 12/17）────────────────────────────────
-    section("三、逻辑回归 75 组网格（12/17）")
+    # ── 3. LR 网格────────────────────────────────
+    section("三、逻辑回归 75 组网格")
     d, src = latest("supervised/logreg-grid-summary/*.json")
     r = d["result"]
     a.check("网格最优 Macro-F1", 0.8664, r["best"]["macro_f1"], src)
@@ -141,8 +141,8 @@ def main():
     a.check("均值口径最优 F1", 0.8664, r["best"]["macro_f1"], src)
     a.check("均值口径 l2=0.01 的 F1", 0.7309, find_row(r["table"], lr=1.0, l2=0.01)["macro_f1"], src)
 
-    # ── 4. 随机搜索（A 线 12/18）───────────────────────────────
-    section("四、随机搜索 vs 网格（12/18，各 75 次预算）")
+    # ── 4. 随机搜索───────────────────────────────
+    section("四、随机搜索 vs 网格")
     d, src = latest("supervised/random-search-summary/*.json")
     r = d["result"]
     a.check("结论字段 winner", "tie", r.get("winner"), src)
@@ -162,8 +162,8 @@ def main():
     a.check("seed=17 的 F1", 0.8425, seed17, src)
     a.check("seed=27 的 F1", 0.9419, seed27, src)
 
-    # ── 5. K-Means（A 线 12/21）────────────────────────────────
-    section("五、K-Means k 网格（12/21，7 个 k × 5 种子）")
+    # ── 5. K-Means────────────────────────────────
+    section("五、K-Means k 网格")
     d, src = latest("cluster/choose-k-grid/*.json")
     r = d["result"]
     byk = {row["k"]: row for row in r["rows"]}
@@ -187,8 +187,8 @@ def main():
     a.check("BUG-08 后耗时", None, round(r["timing"]["choose_k_new_sec"], 3), src)
     a.check("基线 seed=42 的 k=2 轮廓", 0.1432, r["baseline_seed42"]["2"], src)
 
-    # ── 6. 基线复现（A 线 12/17）──────────────────────────────
-    section("六、reports/supervised.json 13 行逐行复现（12/17）")
+    # ── 6. 基线复现──────────────────────────────
+    section("六、reports/supervised.json 13 行逐行复现")
     d, src = latest("supervised/baseline-repro/*.json")
     rows = d["result"]["rows"]
     matched = [x for x in rows if x["match"]]
@@ -200,8 +200,8 @@ def main():
     a.check("KNN k=3 复现值", 0.8815, find_row(rows, model="knn", params={"k": 3})["ours_f1"], src)
     a.check("NB 复现值", 0.8999, find_row(rows, model="nb")["ours_f1"], src)
 
-    # ── 7. 推荐（A 线 12/17）──────────────────────────────────
-    section("七、推荐算法与 BUG-01（12/17）")
+    # ── 7. 推荐──────────────────────────────────
+    section("七、推荐算法与 BUG-01")
     d, src = latest("recommend/itemknn-topk/*.json")
     rows = d["result"]["rows"]
     a.check("ItemKNN topk=30 的 P@10（基线值）", 0.2153, find_row(rows, topk=30)["p@10"], src)
@@ -215,7 +215,7 @@ def main():
     a.check("修复前 P@10", 0.1422, broken["p@10"], src)
     a.check("修复后冷启动 P@10", 0.03, fixed["cold_p@10"], src)
     a.check("修复前冷启动 P@10（基线 0.01 现象）", 0.01, broken["cold_p@10"], src)
-    # 12/23 补到 5 个切分种子, 文档改用均值口径, 这几个数必须回查得到
+    # 切分种子补到 5 个后文档改用均值, 这几个数必须能回查得到
     sm = d["result"]["summary"]
     a.check("种子个数", 5, len(d["params"]["split_seeds"]), src)
     a.check("5 种子 修复后 P@10 均值", 0.1920, sm["fixed"]["p@10"], src)
@@ -226,8 +226,8 @@ def main():
     a.check("5 种子 修复前冷启动均值", 0.0070, sm["unfixed"]["cold_p@10"], src)
     a.check("冷启动提升倍数", 3.14, sm["cold_multiple"], src)
 
-    # ── 8. 大模型（B 线 12/17–19）──────────────────────────────
-    section("八、大模型解析与证据回溯（12/17–19）")
+    # ── 8. 大模型──────────────────────────────
+    section("八、大模型解析与证据回溯")
     d, src = latest("llm/parse-stress/*.json")
     r = d["result"]
     a.check("畸形样本数", 50, r["n_cases"], src)
@@ -246,8 +246,8 @@ def main():
     r = d["result"]
     a.check("span 对齐（修正前，无 span）", 0.0, r["span_aligned_rate"], src)
 
-    # ── 9. 冷启动四方案（A 线 12/24）─────────────────────────────
-    section("九、冷启动四方案（12/24，4 方案 × 5 种子）")
+    # ── 9. 冷启动四方案─────────────────────────────
+    section("九、冷启动四方案")
     d, src = latest("recommend/cold-start/*.json")
     s = d["result"]["summary"]
     st = d["result"]["cold_stats"]
@@ -262,8 +262,8 @@ def main():
     a.check("正则 40 轮累计收缩", 0.6349, st["reg_shrink_after_epochs"], src)
     a.check("初始化前后向量余弦（均值）", 0.9246, round(sum(r["_cos_plain_vs_init"] for r in d["result"]["rows"]) / len(d["result"]["rows"]), 4), src)
 
-    # ── 10. 大模型 200 条评测复核（A 线 12/25）─────────────────────
-    section("十、大模型 200 条评测复核（12/25，独立重算）")
+    # ── 10. 大模型 200 条评测复核─────────────────────
+    section("十、大模型 200 条评测复核")
     d, src = latest("llm/eval-recheck/*.json")
     r = d["result"]
     a.check("200 条 Accuracy", 0.825, r["acc"], src)
@@ -279,8 +279,8 @@ def main():
     a.check("abuse 类 F1（最弱类）", 0.7089, r["per_class"]["abuse"]["f1"], src)
     a.check("privacy 被误判为 abuse 的条数", 6, r["confusion"][3][2], src)
 
-    # ── 11. Top-K 排序实现对比（A 线 12/26）──────────────────────
-    section("十一、Top-K 排序实现对比（12/26）")
+    # ── 11. Top-K 排序实现对比──────────────────────
+    section("十一、Top-K 排序实现对比")
     d, src = latest("recommend/topk-bench/*.json")
     r = d["result"]
     a.check("popularity 唯一分数占比（并列极多）", 0.0018, r["tie_info"]["popularity"]["unique_score_ratio"], src)

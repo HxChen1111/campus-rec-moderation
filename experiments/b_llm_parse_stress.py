@@ -210,7 +210,7 @@ def main():
         result=result,
         seed=42,
         sec=time.time() - start,
-        note="12/18 BUG-06 三级解析与显式降级压测（before=旧首尾切片，after=三级解析+重试1次）",
+        note="BUG-06 三级解析与显式降级压测（before=旧首尾切片，after=三级解析+重试1次）",
     )
     print(result["conclusion"])
     print(f"json: {path}")

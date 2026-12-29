@@ -109,7 +109,7 @@ def main():
         result=before,
         seed=42,
         tag="before",
-        note="12/19 BUG-03 修正前模拟：text[:12]，无 span；基线 96/200 不可作为真实回溯率",
+        note="BUG-03 修正前模拟：text[:12]，无 span；基线 96/200 不可作为真实回溯率",
     )
 
     after = eval_after(texts)
@@ -119,7 +119,7 @@ def main():
         result=after,
         seed=42,
         tag="after",
-        note="12/19 BUG-03 修正后：命中词窗口 + span 严格对齐",
+        note="BUG-03 修正后：命中词窗口 + span 严格对齐",
     )
 
     sec = round(time.time() - start, 3)

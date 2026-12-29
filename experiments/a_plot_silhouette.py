@@ -1,4 +1,4 @@
-"""A 线 12/21: 把 K-Means 的 k 网格画成三张图(读 json, 不重新训练)。
+"""把 K-Means 的 k 网格画成三张图，只读 json，不重新训练。
 
     python experiments/a_plot_silhouette.py
     → docs/figs/fig_kmeans_silhouette.png   轮廓系数均值±标准差 + inertia 双轴

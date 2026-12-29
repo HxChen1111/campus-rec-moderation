@@ -1,7 +1,7 @@
-"""A 线 12/26: Top-K 排序要不要换 argpartition?（结论: 不换）
+"""Top-K 排序要不要换成 argpartition（结论：不换）。
 
-原计划是给 `ml/recommend.py` 加一个 argpartition 版 Top-K 替换现在的 argsort。
-本脚本先用数据把这件事问清楚, 三个问题一起答:
+原计划是给 `ml/recommend.py` 加一个 argpartition 版的 Top-K，替换现在的 argsort，
+这里先用数据把这件事问清楚，三个问题一起答:
 
   1. 结果一样吗? 在全部 320 用户 × 三种真实打分矩阵上, 逐用户比对候选列表。
   2. 快多少? 单用户单次调用 1000 次取均值; 320 用户全量扫描 10 轮取均值。
